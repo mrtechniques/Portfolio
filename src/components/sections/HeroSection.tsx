@@ -1,35 +1,14 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Film, Code, Sparkles, ArrowDownRight, Compass, ShieldCheck, Cpu } from 'lucide-react';
-import HeroModeSwitcher, { HeroMode } from '@/components/hero/HeroModeSwitcher';
-import SoftwareTerminal from '@/components/hero/SoftwareTerminal';
-import MediaARViewfinder from '@/components/hero/MediaARViewfinder';
+import { PortfolioSwitcher } from '@/components/portfolio-switcher';
 
 export default function HeroSection() {
-  const [activeMode, setActiveMode] = useState<HeroMode>('software');
-  const [isMounted, setIsMounted] = useState(false);
-
-  // Sync preference with localStorage
-  useEffect(() => {
-    setIsMounted(true);
-    const saved = localStorage.getItem('mr_techniques_hero_mode');
-    if (saved === 'media' || saved === 'software') {
-      setActiveMode(saved);
-    }
-  }, []);
-
-  const handleSelectMode = (mode: HeroMode) => {
-    setActiveMode(mode);
-    try {
-      localStorage.setItem('mr_techniques_hero_mode', mode);
-    } catch {
-      // ignore in incognito or restricted environments
-    }
-  };
+  const [, setActiveMode] = useState<'software' | 'media'>('software');
 
   return (
     <section
@@ -123,39 +102,8 @@ export default function HeroSection() {
         </motion.div>
 
         {/* PRIMARY INTERACTIVE HERO STAGE: SOFTWARE (TERMINAL) VS MEDIA (AR) */}
-        <div className="mt-8 sm:mt-10 space-y-4">
-          {/* Glassmorphism Mode Switcher */}
-          <HeroModeSwitcher
-            activeMode={activeMode}
-            onSelectMode={handleSelectMode}
-          />
-
-          {/* Dynamic Stage: Software Terminal vs Media AR Viewfinder */}
-          <div className="relative">
-            <AnimatePresence mode="wait">
-              {activeMode === 'software' ? (
-                <motion.div
-                  key="software-terminal"
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -15 }}
-                  transition={{ duration: 0.35, ease: 'easeOut' }}
-                >
-                  <SoftwareTerminal />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="media-ar-viewfinder"
-                  initial={{ opacity: 0, y: 15 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -15 }}
-                  transition={{ duration: 0.35, ease: 'easeOut' }}
-                >
-                  <MediaARViewfinder />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
+        <div className="mt-8 sm:mt-10">
+          <PortfolioSwitcher onModeChange={setActiveMode} />
         </div>
 
         {/* TWO-PANEL EXPLORATION DOSSIER: CREATIVE (GOLD) vs CODE (BLUE) */}

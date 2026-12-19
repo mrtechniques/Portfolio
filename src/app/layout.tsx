@@ -1,24 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { Syne, Inter, JetBrains_Mono } from "next/font/google";
+import { Bodoni_Moda, Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import CustomCursor from "@/components/common/CustomCursor";
 import FilmGrainOverlay from "@/components/common/FilmGrainOverlay";
 import { ThemeProvider } from "@/context/ThemeContext";
 
-const syne = Syne({
-  variable: "--font-syne",
+/**
+ * Editorial Display System (Fatimi-inspired high-contrast serif aesthetic)
+ * Note: Fatimi is not publicly distributed on Google Fonts; Bodoni Moda is
+ * paired here for its sculptural thick-thin contrast and magazine presence.
+ */
+const bodoniModa = Bodoni_Moda({
+  variable: "--font-display",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const cormorantGaramond = Cormorant_Garamond({
+  variable: "--font-serif",
   subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  style: ["normal", "italic"],
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-mono",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
 });
@@ -33,47 +42,45 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://mrtechniques.vercel.app"),
   title: {
-    default: "Mohammed Shajith (Mr Techniques) | Filmmaker, Photographer & AI/ML Engineer",
-    template: "%s | Mohammed Shajith • Mr Techniques",
+    default: "MR TECHNIQUES — Photography & Videography",
+    template: "%s | MR TECHNIQUES",
   },
   description:
-    "10 years behind the lens and in the code terminal. Portfolio of Mohammed Shajith (Mr Techniques) — Wedding & Automotive Cinematographer, Commercial Photographer, and AI&ML Software Developer.",
+    "Photography and videography portfolio of MR TECHNIQUES — editorial stills, cinematic films, and visual reels.",
   keywords: [
-    "Mohammed Shajith",
-    "Mr Techniques",
+    "MR TECHNIQUES",
+    "Photography Portfolio",
+    "Videography Portfolio",
     "Cinematographer",
     "Wedding Films",
     "Automotive Photography",
-    "AI ML Developer",
-    "Next.js Developer",
-    "Creative Director",
-    "Video Editor",
-    "DaVinci Resolve Colorist",
-    "Full Stack Developer",
+    "Event Coverage",
+    "Editorial Photography",
+    "Reels",
   ],
-  authors: [{ name: "Mohammed Shajith", url: "https://instagram.com/mr_techniques" }],
-  creator: "Mohammed Shajith",
+  authors: [{ name: "MR TECHNIQUES", url: "https://instagram.com/mr_techniques" }],
+  creator: "MR TECHNIQUES",
   openGraph: {
     type: "website",
     locale: "en_US",
     url: "https://mrtechniques.vercel.app",
-    title: "Mohammed Shajith (Mr Techniques) — Moments captured. Products built.",
+    title: "MR TECHNIQUES — Photography & Videography",
     description:
-      "10 years of visual storytelling across cinema, weddings, and automotive, fused with modern AI/ML software engineering.",
-    siteName: "Mohammed Shajith • Mr Techniques",
+      "Editorial stills, cinematic films, and curated reels by MR TECHNIQUES.",
+    siteName: "MR TECHNIQUES",
     images: [
       {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Mohammed Shajith (Mr Techniques) Portfolio",
+        alt: "MR TECHNIQUES Photography & Videography Portfolio",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mohammed Shajith (Mr Techniques) — Filmmaker & AI/ML Engineer",
-    description: "Moments captured. Products built. 10 years behind the lens & in the terminal.",
+    title: "MR TECHNIQUES — Photography & Videography",
+    description: "Editorial stills, cinematic films, and curated reels.",
     images: ["/og-image.jpg"],
   },
   robots: {
@@ -87,37 +94,27 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Structured Data (JSON-LD) for Person & ProfessionalService
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
-    name: "Mohammed Shajith",
-    alternateName: "Mr Techniques",
+    name: "MR TECHNIQUES",
     url: "https://mrtechniques.vercel.app",
-    jobTitle: ["Cinematographer", "Photographer", "Software Engineer", "AI/ML Researcher"],
-    sameAs: [
-      "https://instagram.com/mr_techniques",
-      "https://github.com/mrtechniques",
-    ],
+    jobTitle: ["Photographer", "Videographer", "Cinematographer"],
+    sameAs: ["https://instagram.com/mr_techniques"],
     knowsAbout: [
+      "Photography",
+      "Videography",
       "Cinematography",
+      "Editorial Stills",
       "Color Grading",
-      "Wedding Filmmaking",
-      "Automotive Photography",
-      "Deep Learning",
-      "Computer Vision",
-      "Next.js",
-      "TypeScript",
-      "Python",
     ],
-    description:
-      "Filmmaker, Photographer, and AI/ML Engineer with a decade of expertise behind the lens.",
+    description: "Photography and videography portfolio of MR TECHNIQUES.",
   };
 
   return (
     <html
       lang="en"
-      className={`${syne.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      className={`${bodoniModa.variable} ${cormorantGaramond.variable} ${plusJakartaSans.variable}`}
     >
       <head>
         <script
@@ -125,7 +122,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className="min-h-screen bg-[#08080b] text-[#f4f4f7] selection:bg-cyan-500/30 selection:text-white antialiased">
+      <body className="min-h-screen bg-[#08080b] text-[#f4f1ea] selection:bg-white/20 selection:text-white antialiased">
         <ThemeProvider>
           <FilmGrainOverlay />
           <CustomCursor />

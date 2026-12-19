@@ -3,16 +3,12 @@
 @layer base {
   :root {
     --background: #08080b;
-    --foreground: #f4f4f7;
-    --muted: #a1a1aa;
-    
-    /* Section Accents */
-    --accent-gold: #f59e0b;
-    --accent-gold-glow: rgba(245, 158, 11, 0.4);
-    --accent-red: #ef4444;
-    --accent-red-glow: rgba(239, 68, 68, 0.4);
-    --accent-blue: #06b6d4;
-    --accent-blue-glow: rgba(6, 182, 212, 0.4);
+    --foreground: #f4f1ea;
+    --muted: #9b9891;
+    --hairline: rgba(244, 241, 234, 0.12);
+    --surface: rgba(16, 16, 20, 0.72);
+    --accent-ivory: #f4f1ea;
+    --accent-crimson: #d94646;
   }
 
   * {
@@ -22,8 +18,8 @@
   html {
     color-scheme: dark;
     background-color: #08080b;
-    color: #f4f4f7;
-    font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #f4f1ea;
+    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
@@ -31,19 +27,17 @@
 
   body {
     background-color: #08080b;
-    color: #f4f4f7;
+    color: #f4f1ea;
     overflow-x: clip;
     min-height: 100vh;
     position: relative;
   }
 
-  /* Custom selection highlight */
   ::selection {
-    background-color: rgba(6, 182, 212, 0.3);
+    background-color: rgba(244, 241, 234, 0.22);
     color: #ffffff;
   }
 
-  /* Custom sleek scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -60,17 +54,167 @@
   }
 }
 
-/* Typography Helpers */
+/* =========================================
+   Premium Editorial Typography System
+   ========================================= */
 .font-display {
-  font-family: var(--font-syne), sans-serif;
+  font-family: var(--font-display), Georgia, serif;
 }
 
-.font-body {
-  font-family: var(--font-inter), sans-serif;
+.font-serif-editorial {
+  font-family: var(--font-serif), Georgia, serif;
 }
 
-.font-tech {
-  font-family: var(--font-mono), monospace;
+.font-body,
+.font-sans {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Legacy alias mapped cleanly to sans so no generic monospace leaks into Media UI */
+.font-tech,
+.font-mono {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* =========================================
+   Deliberate Editorial Button Design System
+   ========================================= */
+
+/* 1. Text button with animated hairline underline */
+.btn-editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.88);
+  padding-bottom: 0.35rem;
+  transition: color 280ms ease;
+}
+.btn-editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background-color: rgba(244, 241, 234, 0.45);
+  transform-origin: left;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 280ms ease;
+}
+.btn-editorial-link:hover {
+  color: #ffffff;
+}
+.btn-editorial-link:hover::after {
+  background-color: #ffffff;
+  transform: scaleX(1.06);
+}
+
+/* 2. Minimal circular icon button */
+.btn-editorial-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 241, 234, 0.18);
+  background-color: rgba(8, 8, 11, 0.45);
+  color: rgba(244, 241, 234, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: border-color 260ms ease, background-color 260ms ease, color 260ms ease, transform 260ms ease;
+  cursor: pointer;
+}
+.btn-editorial-icon:hover {
+  border-color: rgba(244, 241, 234, 0.55);
+  background-color: rgba(244, 241, 234, 0.12);
+  color: #ffffff;
+}
+.btn-editorial-icon:active {
+  transform: scale(0.95);
+}
+
+/* 3. Refined outline button */
+.btn-editorial-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.45rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 241, 234, 0.24);
+  background-color: transparent;
+  color: #f4f1ea;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: border-color 260ms ease, background-color 260ms ease, color 260ms ease;
+  cursor: pointer;
+}
+.btn-editorial-outline:hover {
+  border-color: #f4f1ea;
+  background-color: rgba(244, 241, 234, 0.08);
+  color: #ffffff;
+}
+
+/* 4. Primary filled button (warm ivory luxury contrast) */
+.btn-editorial-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.78rem 1.65rem;
+  border-radius: 2px;
+  border: 1px solid #f4f1ea;
+  background-color: #f4f1ea;
+  color: #08080b;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: background-color 260ms ease, border-color 260ms ease, transform 220ms ease;
+  cursor: pointer;
+}
+.btn-editorial-primary:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+}
+.btn-editorial-primary:active {
+  transform: scale(0.98);
+}
+
+/* 5. Subtle translucent glass button */
+.btn-editorial-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(12, 12, 16, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(244, 241, 234, 0.92);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: border-color 260ms ease, background-color 260ms ease, color 260ms ease;
+  cursor: pointer;
+}
+.btn-editorial-glass:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  background-color: rgba(24, 24, 30, 0.78);
+  color: #ffffff;
 }
 
 /* Film Grain Texture */
@@ -81,60 +225,16 @@
   height: 100vh;
   pointer-events: none;
   z-index: 999;
-  opacity: 0.042;
+  opacity: 0.032;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
 }
 
-/* Cinematic glows */
-.glow-gold {
-  box-shadow: 0 0 25px -3px rgba(245, 158, 11, 0.25), 0 0 10px -2px rgba(245, 158, 11, 0.15);
-}
-
-.glow-red {
-  box-shadow: 0 0 25px -3px rgba(239, 68, 68, 0.3), 0 0 10px -2px rgba(239, 68, 68, 0.2);
-}
-
-.glow-blue {
-  box-shadow: 0 0 25px -3px rgba(6, 182, 212, 0.3), 0 0 10px -2px rgba(6, 182, 212, 0.2);
-}
-
-.glow-blue-lg {
-  box-shadow: 0 0 50px -5px rgba(6, 182, 212, 0.35);
-}
-
-/* Glassmorphic panels */
+/* Subtle editorial surfaces */
 .glass-panel {
-  background: rgba(18, 18, 24, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.glass-panel-gold {
-  background: rgba(22, 18, 12, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(245, 158, 11, 0.2);
-}
-
-.glass-panel-blue {
-  background: rgba(8, 18, 26, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(6, 182, 212, 0.2);
-}
-
-/* Technical grid / dossier scanlines */
-.tech-grid-bg {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-}
-
-.tech-crosshair-bg {
-  background-size: 64px 64px;
-  background-image: radial-gradient(circle, rgba(6, 182, 212, 0.15) 1px, transparent 1px);
+  background: rgba(16, 16, 20, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(244, 241, 234, 0.08);
 }
 
 /* Hide scrollbar for clean carousels / tabs */
@@ -146,23 +246,6 @@
   scrollbar-width: none;
 }
 
-/* Shutter blade animations */
-@keyframes shutter-spin {
-  0% { transform: rotate(0deg) scale(1.2); }
-  50% { transform: rotate(180deg) scale(0.9); }
-  100% { transform: rotate(360deg) scale(1); }
-}
-
-@keyframes pulse-subtle {
-  0%, 100% { opacity: 0.8; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.02); }
-}
-
-.animate-pulse-subtle {
-  animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-/* Custom cursor default hide on touch/mobile */
 @media (pointer: coarse) {
   .custom-cursor-element {
     display: none !important;

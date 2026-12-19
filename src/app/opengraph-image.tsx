@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'nodejs';
-export const alt = 'Mohammed Shajith (Mr Techniques) Portfolio';
+export const alt = 'MR TECHNIQUES — Photography & Videography Portfolio';
 export const size = {
   width: 1200,
   height: 630,
@@ -30,7 +30,7 @@ export default async function Image() {
                 width: '48px',
                 height: '48px',
                 borderRadius: '12px',
-                background: 'linear-gradient(135deg, #f59e0b, #ef4444, #06b6d4)',
+                background: 'linear-gradient(135deg, #f59e0b, #ef4444)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -56,19 +56,16 @@ export default async function Image() {
               fontFamily: 'monospace',
             }}
           >
-            10 YEARS BEHIND THE LENS
+            MEDIA PORTFOLIO
           </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div style={{ color: '#ffffff', fontSize: '64px', fontWeight: 900, lineHeight: 1.1 }}>
-            Mohammed Shajith
+            Photography &amp; Motion
           </div>
-          <div style={{ color: '#06b6d4', fontSize: '32px', fontWeight: 600 }}>
-            Moments captured. Products built.
-          </div>
-          <div style={{ color: '#a1a1aa', fontSize: '20px' }}>
-            Cinematographer • Photographer • AI & ML Software Engineer
+          <div style={{ color: '#f43f5e', fontSize: '30px', fontWeight: 600 }}>
+            Editorial stills, cinematic films &amp; showreels.
           </div>
         </div>
 
@@ -84,8 +81,8 @@ export default async function Image() {
             fontFamily: 'monospace',
           }}
         >
-          <div>FILMS // WEDDINGS • AUTOMOTIVE • FESTIVALS</div>
-          <div style={{ color: '#38bdf8' }}>CODE // PYTORCH • NEXT.JS 15 • OPENCV</div>
+          <div>WEDDINGS • AUTOMOTIVE • EVENTS • EDITORIAL</div>
+          <div style={{ color: '#fbbf24' }}>MR TECHNIQUES</div>
         </div>
       </div>
     ),
