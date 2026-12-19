@@ -21,6 +21,8 @@ export const SAMPLE_MEDIA_DATA: MediaPortfolioData = {
   isUsingSampleData: true,
   brandName: 'MR TECHNIQUES',
   brandSubtitle: 'MEDIA PORTFOLIO',
+  heroBgUrl: '/brand/hero-bg.jpg',
+  logoUrl: '/brand/logo.png',
 
   sections: [
     { id: 'photography', label: 'Photography Gallery', enabled: true, sortOrder: 1 },

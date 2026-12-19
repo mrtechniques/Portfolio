@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, Play, Layers, Image as ImageIcon } from 'lucide-react';
 import { InstagramSectionConfig } from '@/types/media';
-import { aspectRatioToCss } from '@/lib/media/provider';
+import { aspectRatioToCss } from '@/lib/media/utils';
 
 interface InstagramShowcaseSectionProps {
   instagram: InstagramSectionConfig;

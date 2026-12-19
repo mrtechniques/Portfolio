@@ -52,9 +52,8 @@ export default function ScrollIntro({
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Scroll and frame states
+  // Scroll state
   const [scrollProgress, setScrollProgress] = useState(0);
-  const [currentFrameIndex, setCurrentFrameIndex] = useState(1);
   const [isFirstFrameReady, setIsFirstFrameReady] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
 
@@ -364,7 +363,6 @@ export default function ScrollIntro({
         Math.min(frameCount, 1 + Math.round(progress * (frameCount - 1)))
       );
       targetFrameRef.current = targetFrame;
-      setCurrentFrameIndex(targetFrame);
 
       // Scroll direction tracking
       const dir: 1 | -1 = scrollTop >= lastScrollYRef.current ? 1 : -1;
@@ -520,17 +518,6 @@ export default function ScrollIntro({
                 <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-black/40 backdrop-blur-md border border-white/10 text-[11px] font-mono text-zinc-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-rose-500 shadow-[0_0_6px_#ef4444]" />
                   <span className="text-zinc-200 font-semibold tracking-wider">MR TECHNIQUES</span>
-                  <span className="hidden sm:inline text-zinc-600">•</span>
-                  <span className="hidden sm:inline text-zinc-400">CINEMATIC INTRO</span>
-                </div>
-
-                <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md bg-black/40 backdrop-blur-md border border-white/10 text-[11px] font-mono text-zinc-400">
-                  <span>FRAME</span>
-                  <span className="text-rose-400 font-bold">
-                    {String(currentFrameIndex).padStart(4, '0')}
-                  </span>
-                  <span className="text-zinc-600">/</span>
-                  <span>{String(frameCount).padStart(4, '0')}</span>
                 </div>
               </div>
 

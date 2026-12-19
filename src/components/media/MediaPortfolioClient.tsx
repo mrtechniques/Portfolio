@@ -74,14 +74,28 @@ export default function MediaPortfolioClient({ data }: MediaPortfolioClientProps
       <MediaNavigation
         brandName={data.brandName}
         brandSubtitle={data.brandSubtitle}
+        logoUrl={data.logoUrl}
         navItems={data.navigation}
       />
 
       {/* Media Portfolio Content Flow */}
       <div id="media-home" className="relative z-10 scroll-mt-0">
-        {/* Tight, Balanced Editorial Hero — Zero Dead Space */}
-        <section className="relative py-20 sm:py-28 bg-[#08080b]">
-          <div className="max-w-5xl mx-auto px-5 sm:px-8 w-full text-center">
+        {/* Tight, Balanced Editorial Hero with Customizable Background Portrait */}
+        <section className="relative overflow-hidden py-24 sm:py-32 bg-[#08080b]">
+          {data.heroBgUrl && (
+            <>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={data.heroBgUrl}
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01] select-none pointer-events-none"
+              />
+              <div className="hero-bg-overlay absolute inset-0 pointer-events-none" />
+            </>
+          )}
+
+          <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 w-full text-center">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -89,12 +103,23 @@ export default function MediaPortfolioClient({ data }: MediaPortfolioClientProps
               transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
               className="space-y-6 sm:space-y-7"
             >
+              {data.logoUrl && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={data.logoUrl}
+                  alt={`${data.brandName} logo`}
+                  className="brand-logo-mark h-14 w-14 sm:h-16 sm:w-16 mx-auto object-contain opacity-95"
+                />
+              )}
+
               <h1 className="font-display font-normal text-5xl sm:text-7xl lg:text-[5.75rem] tracking-[0.06em] text-[#f4f1ea] leading-[0.98] uppercase">
                 {data.brandName}
               </h1>
 
               <p className="font-serif-editorial italic text-xl sm:text-2xl text-[#f4f1ea]/65 max-w-xl mx-auto leading-relaxed">
-                Still frames and moving images, composed with quiet precision.
+                {data.about.quote && !data.about.quote.startsWith('[Editable')
+                  ? data.about.quote
+                  : 'Still frames and moving images, composed with quiet precision.'}
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-6 sm:gap-8 pt-2">
@@ -117,6 +142,7 @@ export default function MediaPortfolioClient({ data }: MediaPortfolioClientProps
         <MediaFooter
           brandName={data.brandName}
           brandSubtitle={data.brandSubtitle}
+          logoUrl={data.logoUrl}
           navItems={data.navigation}
           email={data.contact.email}
           instagramHandle={data.contact.instagramHandle}

@@ -7,6 +7,7 @@ import { NavItemConfig } from '@/types/media';
 interface MediaFooterProps {
   brandName: string;
   brandSubtitle: string;
+  logoUrl?: string;
   navItems: NavItemConfig[];
   email: string;
   instagramHandle: string;
@@ -15,6 +16,7 @@ interface MediaFooterProps {
 
 export default function MediaFooter({
   brandName,
+  logoUrl,
   navItems,
   email,
   instagramHandle,
@@ -29,8 +31,16 @@ export default function MediaFooter({
       <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
           <div className="space-y-3">
-            <div className="font-display text-2xl tracking-[0.2em] uppercase text-[#f4f1ea]">
-              {brandName}
+            <div className="inline-flex items-center gap-3 font-display text-2xl tracking-[0.2em] uppercase text-[#f4f1ea]">
+              {logoUrl && (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={logoUrl}
+                  alt={`${brandName} logo`}
+                  className="brand-logo-mark h-8 w-8 object-contain shrink-0"
+                />
+              )}
+              <span>{brandName}</span>
             </div>
             <p className="font-serif-editorial italic text-base text-[#f4f1ea]/55">
               Photography &amp; Videography

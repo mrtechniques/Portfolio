@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Admin CMS runtime database, Drive OAuth tokens & user uploads
+/data/cms-db.json
+/data/drive-tokens.json
+/public/uploads/

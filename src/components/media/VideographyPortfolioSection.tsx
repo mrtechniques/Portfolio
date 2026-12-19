@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Play, X, ArrowUpRight } from 'lucide-react';
 import { MediaVideoProject, VideoCategoryConfig } from '@/types/media';
-import { aspectRatioToCss } from '@/lib/media/provider';
+import { aspectRatioToCss } from '@/lib/media/utils';
 
 interface VideographyPortfolioSectionProps {
   categories: VideoCategoryConfig[];

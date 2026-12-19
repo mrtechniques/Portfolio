@@ -9,11 +9,13 @@ import { useTheme } from '@/context/ThemeContext';
 interface MediaNavigationProps {
   brandName: string;
   brandSubtitle: string;
+  logoUrl?: string;
   navItems: NavItemConfig[];
 }
 
 export default function MediaNavigation({
   brandName,
+  logoUrl,
   navItems,
 }: MediaNavigationProps) {
   const [activeSection, setActiveSection] = useState<string>('');
@@ -92,13 +94,21 @@ export default function MediaNavigation({
         }`}
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8 flex items-center justify-between gap-6">
-          {/* Brand Wordmark */}
+          {/* Brand Logo + Wordmark (transparent, no background box) */}
           <a
             href="#intro-sequence"
             onClick={(e) => handleNavClick(e, '#intro-sequence', 'intro-sequence')}
-            className="font-display text-lg sm:text-xl tracking-[0.2em] uppercase text-[#f4f1ea] hover:text-white transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-2.5 font-display text-lg sm:text-xl tracking-[0.2em] uppercase text-[#f4f1ea] hover:text-white transition-colors whitespace-nowrap"
           >
-            {brandName}
+            {logoUrl && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={logoUrl}
+                alt={`${brandName} logo`}
+                className="brand-logo-mark h-7 w-7 object-contain shrink-0"
+              />
+            )}
+            <span>{brandName}</span>
           </a>
 
           {/* Primary Navigation: INTRO → PHOTOGRAPHY → VIDEOGRAPHY → REELS → ABOUT → CONTACT */}

@@ -249,6 +249,8 @@ export interface MediaPortfolioData {
   isUsingSampleData: boolean;
   brandName: string;
   brandSubtitle: string;
+  heroBgUrl?: string;
+  logoUrl?: string;
   sections: HomepageSectionConfig[];
   navigation: NavItemConfig[];
   showreel: ShowreelConfig | null;

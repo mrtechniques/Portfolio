@@ -19,6 +19,8 @@ const VERTEX_SHADER = `
   uniform vec2 u_resolution;
   uniform vec2 u_planeSize;
   uniform float u_offsetX;
+  uniform float u_offsetY;
+  uniform float u_tilt;
   uniform float u_curveStrength;
 
   varying vec2 v_uv;
@@ -27,27 +29,28 @@ const VERTEX_SHADER = `
   void main() {
     v_uv = a_uv;
 
-    // Local position scaled to pixel size
-    vec2 local = a_pos * u_planeSize;
+    // Gentle local micro-tilt for organic floating feel
+    float c = cos(u_tilt);
+    float s = sin(u_tilt);
+    vec2 scaled = a_pos * u_planeSize;
+    vec2 local = vec2(scaled.x * c - scaled.y * s, scaled.x * s + scaled.y * c);
+
     float worldX = local.x + u_offsetX;
     float halfW = max(u_resolution.x * 0.5, 1.0);
     float normX = worldX / halfW;
 
-    // Normalized distance from center for curvature, blur & chromatic fringe
     v_dist = abs(normX);
 
-    // Subtle cylindrical lens curve backward into depth
-    float zCurve = -u_curveStrength * normX * normX * 260.0;
-    // Perspective factor simulating a wide cinema lens
-    float perspective = 1.0 / (1.0 - zCurve / 980.0);
+    // Cylindrical curved lens bend into depth
+    float zCurve = -u_curveStrength * normX * normX * 220.0;
+    float perspective = 1.0 / (1.0 - zCurve / 1020.0);
 
-    // Gentle vertical pinch as the photograph curves away
-    float pinchY = 1.0 - min(v_dist * 0.14, 0.28);
-    // Subtle vertical arc bow
-    float bowY = -normX * normX * local.y * 0.04;
+    // Subtle vertical pinch on curved edges
+    float pinchY = 1.0 - min(v_dist * 0.11, 0.24);
+    float bowY = -normX * normX * local.y * 0.035;
 
     float screenX = worldX * perspective;
-    float screenY = (local.y * pinchY + bowY) * perspective;
+    float screenY = (local.y * pinchY + bowY + u_offsetY) * perspective;
 
     vec2 clip = vec2(screenX / halfW, screenY / max(u_resolution.y * 0.5, 1.0));
     gl_Position = vec4(clip, clamp(v_dist * 0.25, 0.0, 0.99), 1.0);
@@ -69,11 +72,10 @@ const FRAGMENT_SHADER = `
   void main() {
     vec2 uv = vec2(v_uv.x, 1.0 - v_uv.y);
 
-    // Subtle chromatic aberration fringe increasing toward outer lens curve
-    float ca = u_chroma * smoothstep(0.18, 1.25, v_dist);
+    // Subtle chromatic fringe increasing toward curved outer edges
+    float ca = u_chroma * smoothstep(0.24, 1.3, v_dist);
     vec2 caDir = vec2(ca, 0.0);
 
-    // 5-tap horizontal/diagonal blur scaled softly by distance from center
     float b = u_blur;
     vec3 col;
     if (b > 0.0005) {
@@ -110,8 +112,7 @@ const FRAGMENT_SHADER = `
       );
     }
 
-    // Subtle distance vignette softening side frames into the dark stage
-    float dim = 1.0 - clamp(v_dist * 0.28, 0.0, 0.55);
+    float dim = 1.0 - clamp(v_dist * 0.24, 0.0, 0.5);
     gl_FragColor = vec4(col * dim, u_opacity);
   }
 `;
@@ -182,6 +183,17 @@ function wrapIndex(index: number, length: number): number {
   return ((index % length) + length) % length;
 }
 
+/** Fit natural aspect ratio cleanly inside maxW x maxH box */
+function fitBox(aspect: number, maxW: number, maxH: number): { w: number; h: number } {
+  let h = maxH;
+  let w = h * aspect;
+  if (w > maxW) {
+    w = maxW;
+    h = w / aspect;
+  }
+  return { w, h };
+}
+
 export default function CurvedLensCarousel({
   photos,
   initialPhotoId,
@@ -200,11 +212,16 @@ export default function CurvedLensCarousel({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
-  // Spring physics refs (no React re-renders during drag/glide!)
+  // Spring physics refs
   const positionRef = useRef<number>(initialIndex);
   const targetRef = useRef<number>(initialIndex);
   const velocityRef = useRef<number>(0);
   const activeIndexRef = useRef<number>(initialIndex);
+
+  // Mouse-pointer follow + subtle shake impulse refs (zero re-renders)
+  const pointerTargetRef = useRef({ x: 0, y: 0 });
+  const pointerSmoothRef = useRef({ x: 0, y: 0 });
+  const shakeImpulseRef = useRef(0);
 
   // Pointer drag / flick tracking
   const isDraggingRef = useRef(false);
@@ -229,6 +246,8 @@ export default function CurvedLensCarousel({
     (delta: number) => {
       if (total <= 1) return;
       targetRef.current = Math.round(targetRef.current) + delta;
+      // Add subtle tactile shake impulse on navigation
+      shakeImpulseRef.current = Math.min(1, shakeImpulseRef.current + 0.55);
       if (useFallback) {
         const nextIdx = wrapIndex(activeIndexRef.current + delta, total);
         activeIndexRef.current = nextIdx;
@@ -268,7 +287,7 @@ export default function CurvedLensCarousel({
     };
   }, [handleClose, stepTo]);
 
-  // Preload adjacent images silently
+  // Preload adjacent images
   useEffect(() => {
     if (total <= 1) return;
     [-2, -1, 1, 2].forEach((offset) => {
@@ -280,7 +299,7 @@ export default function CurvedLensCarousel({
     });
   }, [activeIndex, photos, total]);
 
-  // Pure WebGL Curved Lens Engine with spring physics + ResizeObserver
+  // Pure WebGL Curved Lens Engine with guaranteed non-overlapping spacing, shake & pointer follow
   useEffect(() => {
     if (useFallback) return;
     const canvas = canvasRef.current;
@@ -322,6 +341,8 @@ export default function CurvedLensCarousel({
     const uResolution = gl.getUniformLocation(program, 'u_resolution');
     const uPlaneSize = gl.getUniformLocation(program, 'u_planeSize');
     const uOffsetX = gl.getUniformLocation(program, 'u_offsetX');
+    const uOffsetY = gl.getUniformLocation(program, 'u_offsetY');
+    const uTilt = gl.getUniformLocation(program, 'u_tilt');
     const uCurveStrength = gl.getUniformLocation(program, 'u_curveStrength');
     const uTex = gl.getUniformLocation(program, 'u_tex');
     const uOpacity = gl.getUniformLocation(program, 'u_opacity');
@@ -329,7 +350,6 @@ export default function CurvedLensCarousel({
     const uChroma = gl.getUniformLocation(program, 'u_chroma');
     const uTexelSize = gl.getUniformLocation(program, 'u_texelSize');
 
-    // Texture cache keyed by photo id
     const textures = new Map<
       string,
       { tex: WebGLTexture; ready: boolean; aspect: number; img: HTMLImageElement; w: number; h: number }
@@ -345,7 +365,6 @@ export default function CurvedLensCarousel({
       if (!tex) return null;
 
       gl.bindTexture(gl.TEXTURE_2D, tex);
-      // 1x1 dark placeholder pixel while downloading
       gl.texImage2D(
         gl.TEXTURE_2D,
         0,
@@ -365,7 +384,7 @@ export default function CurvedLensCarousel({
       const entry = {
         tex,
         ready: false,
-        aspect: Math.max(0.4, Math.min(2.4, photo.width / Math.max(1, photo.height))),
+        aspect: Math.max(0.45, Math.min(2.2, photo.width / Math.max(1, photo.height))),
         img: new window.Image(),
         w: photo.width || 1200,
         h: photo.height || 800,
@@ -380,9 +399,9 @@ export default function CurvedLensCarousel({
           entry.ready = true;
           entry.w = entry.img.naturalWidth || entry.w;
           entry.h = entry.img.naturalHeight || entry.h;
-          entry.aspect = Math.max(0.4, Math.min(2.4, entry.w / Math.max(1, entry.h)));
+          entry.aspect = Math.max(0.45, Math.min(2.2, entry.w / Math.max(1, entry.h)));
         } catch {
-          // Cross-origin tainted texture fallback handled gracefully
+          // Safe ignore on tainted canvas
         }
       };
       entry.img.src = photo.url;
@@ -391,7 +410,25 @@ export default function CurvedLensCarousel({
       return entry;
     };
 
-    // Responsive ResizeObserver
+    // Track pointer for smooth mouse-follow effect (fine pointers only)
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+    const handleWindowPointerMove = (e: PointerEvent) => {
+      if (!isFinePointer) return;
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = (e.clientY / window.innerHeight) * 2 - 1;
+      pointerTargetRef.current.x = Math.max(-1, Math.min(1, nx));
+      pointerTargetRef.current.y = Math.max(-1, Math.min(1, ny));
+    };
+    const handleWindowPointerLeave = () => {
+      pointerTargetRef.current.x = 0;
+      pointerTargetRef.current.y = 0;
+    };
+
+    if (isFinePointer) {
+      window.addEventListener('pointermove', handleWindowPointerMove, { passive: true });
+      window.addEventListener('pointerleave', handleWindowPointerLeave);
+    }
+
     let viewW = stage.clientWidth || window.innerWidth;
     let viewH = stage.clientHeight || window.innerHeight;
 
@@ -413,11 +450,14 @@ export default function CurvedLensCarousel({
     gl.enable(gl.DEPTH_TEST);
 
     let rafId = 0;
+    const startTime = performance.now();
 
-    const render = () => {
+    const render = (now: number) => {
       if (disposed) return;
 
-      // Spring physics step
+      const t = (now - startTime) * 0.001;
+
+      // Damped spring carousel motion
       if (!isDraggingRef.current) {
         const diff = targetRef.current - positionRef.current;
         velocityRef.current += diff * 0.14;
@@ -428,6 +468,14 @@ export default function CurvedLensCarousel({
           velocityRef.current = 0;
         }
       }
+
+      // Smooth pointer follow interpolation
+      pointerSmoothRef.current.x += (pointerTargetRef.current.x - pointerSmoothRef.current.x) * 0.07;
+      pointerSmoothRef.current.y += (pointerTargetRef.current.y - pointerSmoothRef.current.y) * 0.07;
+
+      // Decay tactile shake impulse smoothly
+      shakeImpulseRef.current *= 0.9;
+      if (shakeImpulseRef.current < 0.005) shakeImpulseRef.current = 0;
 
       const nearest = wrapIndex(Math.round(positionRef.current), total);
       if (nearest !== activeIndexRef.current) {
@@ -440,7 +488,7 @@ export default function CurvedLensCarousel({
 
       gl.useProgram(program);
       gl.uniform2f(uResolution, viewW, viewH);
-      gl.uniform1f(uCurveStrength, viewW < 768 ? 0.52 : 0.78);
+      gl.uniform1f(uCurveStrength, viewW < 768 ? 0.45 : 0.68);
 
       gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
       gl.enableVertexAttribArray(aPos);
@@ -453,58 +501,122 @@ export default function CurvedLensCarousel({
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, idxBuf);
 
       const isMobile = viewW < 768;
-      const baseHeight = Math.min(viewH * (isMobile ? 0.78 : 0.86), 680);
-      const maxCenterWidth = viewW * (isMobile ? 0.84 : 0.56);
-      const spacing = isMobile ? viewW * 0.82 : Math.min(viewW * 0.44, 560);
+      // Reserve clear center slot width so sides NEVER overlap the center image
+      const centerMaxH = Math.min(viewH * (isMobile ? 0.78 : 0.84), 640);
+      const centerMaxW = viewW * (isMobile ? 0.78 : 0.44);
+      const sideMaxH = centerMaxH * (isMobile ? 0.66 : 0.68);
+      const sideMaxW = viewW * (isMobile ? 0.5 : 0.24);
+      const gap = isMobile ? 28 : Math.max(40, viewW * 0.042);
 
       const centerSlot = Math.round(positionRef.current);
       const visibleRadius = total === 1 ? 0 : total === 2 ? 1 : 2;
 
-      // Render back-to-front (outer edges first, center last)
-      const slots: number[] = [];
+      // Compute exact box sizes for every visible slot to guarantee zero overlap
+      const slotData = new Map<
+        number,
+        { photo: MediaPhotoAsset; entry: NonNullable<ReturnType<typeof getTexture>>; w: number; h: number }
+      >();
+
       for (let offset = -visibleRadius; offset <= visibleRadius; offset++) {
         if (total === 2 && offset === 1 && centerSlot % 2 === 1) continue;
-        slots.push(centerSlot + offset);
-      }
-      slots.sort((a, b) => Math.abs(b - positionRef.current) - Math.abs(a - positionRef.current));
-
-      for (const slot of slots) {
-        const photoIdx = wrapIndex(slot, total);
-        const photo = photos[photoIdx];
+        const slot = centerSlot + offset;
+        const photo = photos[wrapIndex(slot, total)];
         if (!photo) continue;
-
         const entry = getTexture(photo);
         if (!entry) continue;
 
+        const absDelta = Math.abs(slot - positionRef.current);
+        const blend = Math.min(1, absDelta);
+        const maxW = centerMaxW + (sideMaxW - centerMaxW) * blend;
+        const maxH = centerMaxH + (sideMaxH - centerMaxH) * blend;
+        const { w, h } = fitBox(entry.aspect, maxW, maxH);
+        slotData.set(slot, { photo, entry, w, h });
+      }
+
+      // Compute cumulative non-overlapping X positions outward from the center slot
+      const slotOffsetX = new Map<number, number>();
+      const frac = positionRef.current - centerSlot;
+      const centerItem = slotData.get(centerSlot);
+      const baseCenterX = centerItem ? -frac * (centerItem.w + gap) : 0;
+      slotOffsetX.set(centerSlot, baseCenterX);
+
+      // Right side cumulative layout
+      let rightEdge = baseCenterX + (centerItem ? centerItem.w / 2 : 0);
+      for (let offset = 1; offset <= visibleRadius; offset++) {
+        const s = centerSlot + offset;
+        const item = slotData.get(s);
+        if (!item) continue;
+        const cx = rightEdge + gap + item.w / 2;
+        slotOffsetX.set(s, cx);
+        rightEdge = cx + item.w / 2;
+      }
+
+      // Left side cumulative layout
+      let leftEdge = baseCenterX - (centerItem ? centerItem.w / 2 : 0);
+      for (let offset = 1; offset <= visibleRadius; offset++) {
+        const s = centerSlot - offset;
+        const item = slotData.get(s);
+        if (!item) continue;
+        const cx = leftEdge - gap - item.w / 2;
+        slotOffsetX.set(s, cx);
+        leftEdge = cx - item.w / 2;
+      }
+
+      // Subtle organic floating shake (dual-frequency sine + drag/flick impulse)
+      const impulse = shakeImpulseRef.current;
+      const shakeX = Math.sin(t * 26.0) * impulse * 5.0 + Math.sin(t * 1.1) * 1.8;
+      const shakeY = Math.cos(t * 21.0) * impulse * 3.5 + Math.sin(t * 1.45) * 3.2;
+
+      // Render back-to-front (outer sides first, center last)
+      const orderedSlots = Array.from(slotData.keys()).sort(
+        (a, b) => Math.abs(b - positionRef.current) - Math.abs(a - positionRef.current)
+      );
+
+      for (const slot of orderedSlots) {
+        const item = slotData.get(slot);
+        if (!item) continue;
+
         const delta = slot - positionRef.current;
         const absDelta = Math.abs(delta);
+        const sideSign = delta < 0 ? -1 : delta > 0 ? 1 : 0;
 
-        // Preserve exact natural aspect ratio inside stage bounds
-        let drawH = baseHeight;
-        let drawW = drawH * entry.aspect;
-        if (drawW > maxCenterWidth) {
-          drawW = maxCenterWidth;
-          drawH = drawW / entry.aspect;
-        }
+        // Pointer follow amplitude: restrained on center, slightly richer on side frames
+        const followX =
+          absDelta < 0.2
+            ? -pointerSmoothRef.current.x * 10
+            : -pointerSmoothRef.current.x * (sideSign < 0 ? 22 : 28);
+        const followY =
+          absDelta < 0.2
+            ? -pointerSmoothRef.current.y * 8
+            : pointerSmoothRef.current.y * (sideSign < 0 ? -14 : 12);
 
-        // Progressive scale down for side curved photographs
-        const scale = Math.max(0.68, 1.0 - absDelta * 0.16);
-        const offsetX = delta * spacing;
+        const floatPhase = slot * 1.7;
+        const offsetX = (slotOffsetX.get(slot) ?? 0) + followX + shakeX * (absDelta < 0.2 ? 0.5 : 1);
+        const offsetY =
+          followY +
+          shakeY * (absDelta < 0.2 ? 0.45 : 1) +
+          Math.sin(t * 1.25 + floatPhase) * (absDelta < 0.2 ? 1.5 : 5.0);
 
-        // Sharp center, soft progressive blur & chromatic fringe on sides
-        const opacity = Math.max(0.18, 1.0 - absDelta * 0.42);
-        const blur = Math.max(0, (absDelta - 0.12) * 0.58);
-        const chroma = Math.max(0, Math.min(0.012, (absDelta - 0.15) * 0.008));
+        // Micro-tilt responding to pointer + subtle shake
+        const tilt =
+          pointerSmoothRef.current.x * (absDelta < 0.2 ? 0.008 : 0.022 * sideSign) +
+          Math.sin(t * 18.0 + floatPhase) * impulse * 0.012;
+
+        const opacity = Math.max(0.28, 1.0 - absDelta * 0.36);
+        const blur = Math.max(0, (absDelta - 0.14) * 0.45);
+        const chroma = Math.max(0, Math.min(0.01, (absDelta - 0.2) * 0.007));
 
         gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, entry.tex);
+        gl.bindTexture(gl.TEXTURE_2D, item.entry.tex);
         gl.uniform1i(uTex, 0);
-        gl.uniform2f(uPlaneSize, drawW * scale, drawH * scale);
+        gl.uniform2f(uPlaneSize, item.w, item.h);
         gl.uniform1f(uOffsetX, offsetX);
+        gl.uniform1f(uOffsetY, offsetY);
+        gl.uniform1f(uTilt, tilt);
         gl.uniform1f(uOpacity, opacity);
         gl.uniform1f(uBlur, blur);
         gl.uniform1f(uChroma, chroma);
-        gl.uniform2f(uTexelSize, 1 / Math.max(1, entry.w), 1 / Math.max(1, entry.h));
+        gl.uniform2f(uTexelSize, 1 / Math.max(1, item.entry.w), 1 / Math.max(1, item.entry.h));
 
         gl.drawElements(gl.TRIANGLES, mesh.indices.length, gl.UNSIGNED_SHORT, 0);
       }
@@ -518,6 +630,10 @@ export default function CurvedLensCarousel({
       disposed = true;
       cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
+      if (isFinePointer) {
+        window.removeEventListener('pointermove', handleWindowPointerMove);
+        window.removeEventListener('pointerleave', handleWindowPointerLeave);
+      }
       textures.forEach((entry) => {
         entry.img.src = '';
         gl.deleteTexture(entry.tex);
@@ -530,7 +646,6 @@ export default function CurvedLensCarousel({
     };
   }, [photos, total, useFallback]);
 
-  // Pointer drag, flick velocity & side-image click selection
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (total <= 1) return;
     isDraggingRef.current = true;
@@ -572,7 +687,6 @@ export default function CurvedLensCarousel({
       // Ignore if already released
     }
 
-    // Short click on left/right side photograph selects it
     if (movedDistanceRef.current < 8) {
       const rect = stageRef.current?.getBoundingClientRect();
       if (rect) {
@@ -583,15 +697,14 @@ export default function CurvedLensCarousel({
       return;
     }
 
-    // Flick velocity projection + snap to nearest photograph
     const flickBoost = -pointerVelocityRef.current * 0.42;
     targetRef.current = Math.round(positionRef.current + flickBoost);
+    shakeImpulseRef.current = Math.min(1, Math.abs(pointerVelocityRef.current) * 0.45);
     if (useFallback && Math.abs(flickBoost) > 0.18) {
       stepTo(flickBoost > 0 ? 1 : -1);
     }
   };
 
-  // Fallback adjacent references (for reduced-motion / non-WebGL browsers)
   const fallbackPrev = total >= 3 ? photos[wrapIndex(activeIndex - 1, total)] : null;
   const fallbackNext = total >= 2 ? photos[wrapIndex(activeIndex + 1, total)] : null;
 
@@ -648,30 +761,29 @@ export default function CurvedLensCarousel({
             aria-hidden="true"
           />
         ) : (
-          /* Graceful non-WebGL / reduced-motion fallback */
-          <div className="relative w-full h-full flex items-center justify-center px-6 sm:px-16">
+          <div className="relative w-full h-full flex items-center justify-center gap-8 lg:gap-12 px-6 sm:px-16">
             {fallbackPrev && (
               <button
                 type="button"
                 onClick={() => stepTo(-1)}
                 aria-label={`Previous photograph: ${fallbackPrev.title}`}
-                className="hidden md:block absolute left-4 lg:left-8 w-[24vw] max-w-[300px] opacity-35 blur-[5px] hover:opacity-60 transition-opacity cursor-pointer"
+                className="hidden md:block shrink-0 w-[20vw] max-w-[260px] opacity-40 blur-[4px] hover:opacity-70 transition-opacity cursor-pointer"
                 style={{
                   aspectRatio: `${fallbackPrev.width} / ${fallbackPrev.height}`,
-                  maxHeight: '48vh',
+                  maxHeight: '46vh',
                 }}
               >
                 <Image
                   src={fallbackPrev.url}
                   alt={fallbackPrev.alt || fallbackPrev.title}
                   fill
-                  sizes="25vw"
+                  sizes="22vw"
                   className="object-cover rounded-[2px]"
                 />
               </button>
             )}
 
-            <div className="relative w-full h-full max-w-4xl max-h-[68vh]">
+            <div className="relative flex-1 max-w-3xl h-full max-h-[68vh]">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activePhoto.id}
@@ -685,7 +797,7 @@ export default function CurvedLensCarousel({
                     src={activePhoto.url}
                     alt={activePhoto.alt || activePhoto.title}
                     fill
-                    sizes="90vw"
+                    sizes="75vw"
                     priority
                     className="object-contain"
                   />
@@ -698,17 +810,17 @@ export default function CurvedLensCarousel({
                 type="button"
                 onClick={() => stepTo(1)}
                 aria-label={`Next photograph: ${fallbackNext.title}`}
-                className="hidden md:block absolute right-4 lg:right-8 w-[24vw] max-w-[300px] opacity-35 blur-[5px] hover:opacity-60 transition-opacity cursor-pointer"
+                className="hidden md:block shrink-0 w-[20vw] max-w-[260px] opacity-40 blur-[4px] hover:opacity-70 transition-opacity cursor-pointer"
                 style={{
                   aspectRatio: `${fallbackNext.width} / ${fallbackNext.height}`,
-                  maxHeight: '48vh',
+                  maxHeight: '46vh',
                 }}
               >
                 <Image
                   src={fallbackNext.url}
                   alt={fallbackNext.alt || fallbackNext.title}
                   fill
-                  sizes="25vw"
+                  sizes="22vw"
                   className="object-cover rounded-[2px]"
                 />
               </button>
@@ -716,7 +828,6 @@ export default function CurvedLensCarousel({
           </div>
         )}
 
-        {/* Side Navigation Icon Controls */}
         {total > 1 && (
           <>
             <button

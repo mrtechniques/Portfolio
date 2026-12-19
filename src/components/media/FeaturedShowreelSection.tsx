@@ -5,7 +5,7 @@ import Image from 'next/image';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Play, ArrowUpRight, RotateCcw } from 'lucide-react';
 import { ShowreelConfig } from '@/types/media';
-import { aspectRatioToCss } from '@/lib/media/provider';
+import { aspectRatioToCss } from '@/lib/media/utils';
 
 interface FeaturedShowreelSectionProps {
   showreel: ShowreelConfig | null;

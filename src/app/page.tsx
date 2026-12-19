@@ -1,8 +1,8 @@
 import { getMediaPortfolioData } from '@/lib/media/provider';
 import MediaPortfolioClient from '@/components/media/MediaPortfolioClient';
 
-// 1 Hour ISR (Incremental Static Regeneration)
-export const revalidate = 3600;
+// Always serve fresh published CMS records without needing a rebuild
+export const dynamic = 'force-dynamic';
 
 export default async function Home() {
   const data = await getMediaPortfolioData();

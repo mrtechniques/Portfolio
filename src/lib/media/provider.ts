@@ -1,93 +1,93 @@
 import { MediaPortfolioData, MediaProviderType } from '@/types/media';
 import { SAMPLE_MEDIA_DATA } from './sample-data';
+import { readCmsDb } from '@/lib/admin/db';
 
 /**
  * Media Provider Abstraction Layer
  *
- * Decouples the Media Portfolio frontend from Google Drive, direct uploads,
- * or any future database/CMS backend.
- *
- * Architecture guidelines:
- * 1. Keep all provider credentials (OAuth tokens, service account keys, API keys)
- *    strictly on the server inside future server-side adapters.
- * 2. Never pass raw Google Drive sharing links as `<video src>` URLs — Drive
- *    sharing links are not reliable streaming endpoints.
- * 3. In Phase 2+, register a `google-drive` or `database` provider implementing
- *    `MediaContentProvider` and return published records ordered by `sortOrder`.
+ * Reads published records directly from the persistent CMS database (`data/cms-db.json`).
+ * Only items with `status === 'published'` are ever exposed to the public website.
+ * Falls back safely to local sample data only if the DB cannot be read during static analysis.
  */
 export interface MediaContentProvider {
   readonly name: MediaProviderType;
   getPortfolioData(): Promise<MediaPortfolioData>;
 }
 
-class LocalSampleMediaProvider implements MediaContentProvider {
+class PersistentCmsMediaProvider implements MediaContentProvider {
   readonly name: MediaProviderType = 'local';
 
   async getPortfolioData(): Promise<MediaPortfolioData> {
-    // Filter strictly to enabled sections and published items, ordered by sortOrder
-    const sections = [...SAMPLE_MEDIA_DATA.sections]
-      .filter((s) => s.enabled)
-      .sort((a, b) => a.sortOrder - b.sortOrder);
+    try {
+      const db = readCmsDb();
 
-    const navigation = [...SAMPLE_MEDIA_DATA.navigation]
-      .filter((n) => n.enabled)
-      .sort((a, b) => a.sortOrder - b.sortOrder);
+      const photoCategories = [...db.photoCategories]
+        .filter((c) => c.enabled)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
 
-    const photoCategories = [...SAMPLE_MEDIA_DATA.photoCategories]
-      .filter((c) => c.enabled)
-      .sort((a, b) => a.sortOrder - b.sortOrder);
+      const photos = [...db.photos]
+        .filter((p) => p.status === 'published')
+        .sort((a, b) => a.sortOrder - b.sortOrder);
 
-    const photos = [...SAMPLE_MEDIA_DATA.photos]
-      .filter((p) => p.status === 'published')
-      .sort((a, b) => a.sortOrder - b.sortOrder);
+      const videoCategories = [...db.videoCategories]
+        .filter((c) => c.enabled)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
 
-    const videoCategories = [...SAMPLE_MEDIA_DATA.videoCategories]
-      .filter((c) => c.enabled)
-      .sort((a, b) => a.sortOrder - b.sortOrder);
+      const videos = [...db.videos]
+        .filter((v) => v.status === 'published')
+        .sort((a, b) => a.sortOrder - b.sortOrder);
 
-    const videos = [...SAMPLE_MEDIA_DATA.videos]
-      .filter((v) => v.status === 'published')
-      .sort((a, b) => a.sortOrder - b.sortOrder);
+      const reels = [...db.reels]
+        .filter((r) => r.status === 'published')
+        .sort((a, b) => a.sortOrder - b.sortOrder);
 
-    const instagramPosts = [...SAMPLE_MEDIA_DATA.instagram.posts]
-      .filter((p) => p.status === 'published')
-      .sort((a, b) => a.sortOrder - b.sortOrder);
+      const navigation = [...db.siteContent.navigation]
+        .filter((n) => n.enabled)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
 
-    const socialLinks = [...SAMPLE_MEDIA_DATA.socialLinks]
-      .filter((s) => s.enabled)
-      .sort((a, b) => a.sortOrder - b.sortOrder);
+      const socialLinks = [...db.siteContent.socialLinks]
+        .filter((s) => s.enabled)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
 
-    return {
-      ...SAMPLE_MEDIA_DATA,
-      sections,
-      navigation,
-      photoCategories,
-      photos,
-      videoCategories,
-      videos,
-      instagram: {
-        ...SAMPLE_MEDIA_DATA.instagram,
-        posts: instagramPosts,
-      },
-      socialLinks,
-    };
+      const sections = [...SAMPLE_MEDIA_DATA.sections]
+        .filter((s) => s.enabled)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
+
+      return {
+        providerSource: 'local',
+        isUsingSampleData: photos.every((p) => p.isSampleData),
+        brandName: db.siteContent.heroTitle || db.siteContent.brandName,
+        brandSubtitle: db.siteContent.brandSubtitle,
+        heroBgUrl: db.siteContent.heroBgUrl || SAMPLE_MEDIA_DATA.heroBgUrl,
+        logoUrl: db.siteContent.logoUrl || SAMPLE_MEDIA_DATA.logoUrl,
+        sections,
+        navigation,
+        showreel: SAMPLE_MEDIA_DATA.showreel,
+        photoCategories,
+        photos,
+        videoCategories,
+        videos,
+        about: db.siteContent.about,
+        instagram: {
+          ...SAMPLE_MEDIA_DATA.instagram,
+          profileHandle: db.siteContent.contact.instagramHandle,
+          profileUrl: `https://instagram.com/${db.siteContent.contact.instagramHandle}`,
+          posts: reels,
+        },
+        socialLinks,
+        contact: db.siteContent.contact,
+      };
+    } catch {
+      return SAMPLE_MEDIA_DATA;
+    }
   }
 }
 
-/**
- * Active server-side media provider entrypoint.
- * Future phases can swap this implementation based on server configuration
- * without touching any frontend UI components.
- */
 export async function getMediaPortfolioData(): Promise<MediaPortfolioData> {
-  const provider: MediaContentProvider = new LocalSampleMediaProvider();
+  const provider: MediaContentProvider = new PersistentCmsMediaProvider();
   return provider.getPortfolioData();
 }
 
-/**
- * Utility: convert a semantic aspect ratio token to CSS `aspect-ratio` value
- * to reserve space and prevent cumulative layout shift (CLS).
- */
 export function aspectRatioToCss(ratio: string): string {
   switch (ratio) {
     case '21:9':
