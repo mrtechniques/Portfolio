@@ -243,19 +243,24 @@ html.light-theme .brand-logo-mark {
 .hero-bg-overlay {
   background: linear-gradient(
     to bottom,
-    rgba(8, 8, 11, 0.78) 0%,
-    rgba(8, 8, 11, 0.56) 50%,
-    rgba(8, 8, 11, 0.96) 100%
+    rgba(8, 8, 11, 0.72) 0%,
+    rgba(8, 8, 11, 0.48) 50%,
+    rgba(8, 8, 11, 0.94) 100%
   );
 }
 
 html.light-theme .hero-bg-overlay {
   background: linear-gradient(
     to bottom,
-    rgba(250, 249, 246, 0.82) 0%,
-    rgba(250, 249, 246, 0.58) 50%,
-    rgba(250, 249, 246, 0.96) 100%
+    rgba(250, 249, 246, 0.36) 0%,
+    rgba(250, 249, 246, 0.2) 48%,
+    rgba(250, 249, 246, 0.88) 100%
   );
+}
+
+html.light-theme .hero-bg-content h1,
+html.light-theme .hero-bg-content p {
+  text-shadow: 0 1px 18px rgba(255, 255, 255, 0.65);
 }
 
 /* Subtle editorial surfaces */
@@ -402,4 +407,96 @@ html.light-theme ::-webkit-scrollbar-thumb:hover {
 
 html.light-theme .film-grain {
   opacity: 0.018;
+}
+
+/* Ensure every text/surface token inside public sections stays legible in light mode */
+html.light-theme [class*="bg-zinc-950"],
+html.light-theme [class*="bg-zinc-900"] {
+  background-color: #f1efe9 !important;
+}
+
+html.light-theme [class*="bg-[#08080b]"],
+html.light-theme [class*="bg-[#050507]"] {
+  background-color: #faf9f6 !important;
+}
+
+html.light-theme [class*="bg-[#0b0b0f]"],
+html.light-theme [class*="bg-[#0c0c10]"],
+html.light-theme [class*="bg-[#0e0e12]"] {
+  background-color: #ffffff !important;
+}
+
+html.light-theme [class*="text-[#f4f1ea]"],
+html.light-theme .text-white,
+html.light-theme .text-zinc-100,
+html.light-theme .text-zinc-200 {
+  color: #121215 !important;
+}
+
+html.light-theme .text-zinc-300,
+html.light-theme .text-zinc-400 {
+  color: #3f3f46 !important;
+}
+
+html.light-theme .text-zinc-500 {
+  color: #52525b !important;
+}
+
+/* Keep overlay captions on darkened image hovers white and readable */
+html.light-theme .photo-hover-overlay,
+html.light-theme .photo-hover-overlay * {
+  color: #f4f1ea !important;
+}
+
+/* Keep dark-filled primary button text light */
+html.light-theme .btn-editorial-primary,
+html.light-theme .btn-editorial-primary * {
+  color: #faf9f6 !important;
+}
+
+html.light-theme .btn-editorial-glass {
+  background-color: rgba(255, 255, 255, 0.82);
+  border-color: rgba(18, 18, 21, 0.18);
+  color: #121215 !important;
+}
+html.light-theme .btn-editorial-glass:hover {
+  background-color: #ffffff;
+  border-color: #121215;
+}
+
+/* Keep active featured toggle & category underlines crisp in light mode */
+html.light-theme [aria-pressed="true"] {
+  background-color: #121215 !important;
+  color: #faf9f6 !important;
+  border-color: #121215 !important;
+}
+html.light-theme [aria-pressed="true"] * {
+  color: #faf9f6 !important;
+  fill: #faf9f6 !important;
+}
+
+html.light-theme [role="tab"] span[class*="bg-[#f4f1ea]"] {
+  background-color: #121215 !important;
+}
+
+html.light-theme [class*="border-zinc-900"],
+html.light-theme [class*="border-zinc-800"] {
+  border-color: rgba(18, 18, 21, 0.14) !important;
+}
+
+/* Keep fullscreen dialog modal dark & distraction-free even in light mode */
+html.light-theme [role="dialog"] {
+  background-color: rgba(5, 5, 7, 0.98) !important;
+  color: #f4f1ea !important;
+}
+html.light-theme [role="dialog"] h3,
+html.light-theme [role="dialog"] p,
+html.light-theme [role="dialog"] span,
+html.light-theme [role="dialog"] button {
+  color: #f4f1ea !important;
+}
+html.light-theme [role="dialog"] .btn-editorial-icon,
+html.light-theme [role="dialog"] .btn-editorial-glass {
+  background-color: rgba(12, 12, 16, 0.65) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
 }

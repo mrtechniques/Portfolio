@@ -128,3 +128,29 @@ export function clearLoginAttempts(ip: string): void {
 export function isUsingDefaultCredentials(): boolean {
   return !process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD;
 }
+
+export const OAUTH_STATE_COOKIE_NAME = 'mr_oauth_state';
+
+export function isGoogleOAuthConfigured(): boolean {
+  return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+}
+
+/**
+ * Comma-separated allow-list of Google account emails allowed to access /admin.
+ * Set ADMIN_ALLOWED_EMAILS="you@gmail.com,second@gmail.com" in .env
+ */
+export function getAllowedAdminEmails(): string[] {
+  const rawList = process.env.ADMIN_ALLOWED_EMAILS || process.env.ADMIN_EMAIL || '';
+  return rawList
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isEmailAllowedForAdmin(email: string): boolean {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return false;
+  const allowList = getAllowedAdminEmails();
+  if (allowList.length === 0) return false;
+  return allowList.includes(normalized);
+}

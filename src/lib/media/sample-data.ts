@@ -14,7 +14,7 @@ import { MediaPortfolioData } from '@/types/media';
 
 const INSTAGRAM_HANDLE = process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE || 'mr_techniques';
 const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'techniquesmr@gmail.com';
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '';
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919567272816';
 
 export const SAMPLE_MEDIA_DATA: MediaPortfolioData = {
   providerSource: 'local',

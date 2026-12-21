@@ -149,8 +149,8 @@ export default function MediaAboutSection({ about }: MediaAboutSectionProps) {
           </div>
         </div>
 
-        {/* Equipment & Gear Dossier */}
-        {activeGear && (
+        {/* Equipment & Gear Dossier (conditionally shown via admin toggle) */}
+        {about.showEquipment !== false && activeGear && (
           <div className="rounded-3xl glass-panel border border-white/[0.08] p-6 sm:p-8 shadow-2xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/[0.08] mb-6">
               <div>

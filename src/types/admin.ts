@@ -164,6 +164,7 @@ export interface DashboardSummary {
 export type AdminSectionTab =
   | 'dashboard'
   | 'photography'
+  | 'gallery-preview'
   | 'videography'
   | 'reels'
   | 'events'

@@ -95,7 +95,7 @@ export default function MediaPortfolioClient({ data }: MediaPortfolioClientProps
             </>
           )}
 
-          <div className="relative z-10 max-w-5xl mx-auto px-5 sm:px-8 w-full text-center">
+          <div className="hero-bg-content relative z-10 max-w-5xl mx-auto px-5 sm:px-8 w-full text-center">
             <motion.div
               initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}

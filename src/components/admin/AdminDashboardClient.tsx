@@ -6,6 +6,7 @@ import Link from 'next/link';
 import {
   LayoutDashboard,
   Camera,
+  LayoutGrid,
   Film,
   Clapperboard,
   FolderKanban,
@@ -35,6 +36,7 @@ import {
 } from '@/types/admin';
 import { PhotoCategoryConfig, VideoCategoryConfig } from '@/types/media';
 import PhotographyManager from './PhotographyManager';
+import GalleryPreviewManager from './GalleryPreviewManager';
 import {
   VideographyManager,
   ReelsManager,
@@ -54,6 +56,7 @@ interface AdminDashboardClientProps {
 const NAV_ITEMS: { id: AdminSectionTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { id: 'photography', label: 'Photography', icon: Camera },
+  { id: 'gallery-preview', label: 'Gallery & Preview', icon: LayoutGrid },
   { id: 'videography', label: 'Videography', icon: Film },
   { id: 'reels', label: 'Reels', icon: Clapperboard },
   { id: 'events', label: 'Events & Collections', icon: FolderKanban },
@@ -317,6 +320,15 @@ export default function AdminDashboardClient({
               photos={photos}
               categories={photoCategories}
               events={events}
+              onRefresh={refreshAll}
+              onToast={showToast}
+            />
+          )}
+
+          {activeTab === 'gallery-preview' && (
+            <GalleryPreviewManager
+              photos={photos}
+              categories={photoCategories}
               onRefresh={refreshAll}
               onToast={showToast}
             />

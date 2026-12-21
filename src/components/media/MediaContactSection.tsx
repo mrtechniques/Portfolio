@@ -5,7 +5,6 @@ import {
   Mail,
   Send,
   Check,
-  Copy,
   ExternalLink,
   MapPin,
   AlertCircle,
@@ -33,6 +32,11 @@ interface FormErrors {
   message?: string;
 }
 
+function normalizeWhatsAppNumber(raw?: string): string {
+  const digits = (raw || '919567272816').replace(/\D/g, '');
+  return digits || '919567272816';
+}
+
 export default function MediaContactSection({ contact }: MediaContactSectionProps) {
   const [values, setValues] = useState<FormValues>({
     name: '',
@@ -42,176 +46,110 @@ export default function MediaContactSection({ contact }: MediaContactSectionProp
     message: '',
   });
   const [errors, setErrors] = useState<FormErrors>({});
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error' | 'backend-missing'>('idle');
+  const [status, setStatus] = useState<'idle' | 'ready' | 'error'>('idle');
   const [statusMessage, setStatusMessage] = useState('');
-  const [isCopied, setIsCopied] = useState(false);
+
+  const waNumber = normalizeWhatsAppNumber(contact.whatsappNumber);
+
+  const directWhatsAppUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    'Hi MR TECHNIQUES, I would like to discuss a photography / videography project.'
+  )}`;
+
+  const selectedCategoryLabel =
+    contact.categories.find((c) => c.value === values.category)?.label || values.category;
+
+  const composedMessage = `Hi MR TECHNIQUES!
+
+Name: ${values.name.trim()}
+Contact: ${values.email.trim()}
+Category: ${selectedCategoryLabel}
+Subject: ${values.subject.trim()}
+
+Message:
+${values.message.trim()}`;
+
+  const prefilledWhatsAppUrl = `https://wa.me/${waNumber}?text=${encodeURIComponent(
+    composedMessage
+  )}`;
 
   const validate = (): FormErrors => {
     const next: FormErrors = {};
     if (!values.name.trim()) next.name = 'Please enter your name.';
-    if (!values.email.trim()) {
-      next.email = 'Please enter your email address.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
-      next.email = 'Please enter a valid email address.';
-    }
+    if (!values.email.trim()) next.email = 'Please enter your email or phone number.';
     if (!values.subject.trim()) next.subject = 'Please add a short subject.';
-    if (values.message.trim().length < 10) {
-      next.message = 'Please include at least 10 characters in your message.';
+    if (values.message.trim().length < 5) {
+      next.message = 'Please enter a short message.';
     }
     return next;
   };
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(contact.email);
-      setIsCopied(true);
-      setTimeout(() => setIsCopied(false), 2000);
-    } catch {
-      // Clipboard unavailable in restricted browser context
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const validationErrors = validate();
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) {
       setStatus('error');
-      setStatusMessage('Please fix the highlighted fields before continuing.');
+      setStatusMessage('Please fill in the highlighted fields before continuing.');
       return;
     }
 
-    // Honest behavior: never fake a submission when no backend endpoint exists.
-    if (!contact.formEndpointUrl) {
-      setStatus('backend-missing');
-      setStatusMessage(
-        'No backend mail endpoint is connected yet in Phase 1. Your message was validated locally — use the direct email link below to send it right now.'
-      );
-      return;
-    }
-
-    try {
-      setStatus('submitting');
-      setStatusMessage('');
-      const res = await fetch(contact.formEndpointUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      });
-
-      if (!res.ok) {
-        throw new Error(`Submission failed (${res.status})`);
-      }
-
-      setStatus('success');
-      setStatusMessage('Your enquiry has been received. Thank you for reaching out.');
-      setValues({
-        name: '',
-        email: '',
-        subject: '',
-        category: contact.categories[0]?.value || 'photography',
-        message: '',
-      });
-    } catch {
-      setStatus('error');
-      setStatusMessage('Unable to send your enquiry right now. Please try email directly.');
-    }
+    setStatus('ready');
+    setStatusMessage(
+      'WhatsApp is opening with your message pre-filled — just press Send / Enter.'
+    );
+    window.open(prefilledWhatsAppUrl, '_blank', 'noopener,noreferrer');
   };
-
-  const mailtoUrl = `mailto:${contact.email}?subject=${encodeURIComponent(
-    values.subject || 'MR TECHNIQUES Media Enquiry'
-  )}&body=${encodeURIComponent(
-    `Name: ${values.name}\nEmail: ${values.email}\nCategory: ${values.category}\n\n${values.message}`
-  )}`;
-
-  const whatsappUrl = contact.whatsappNumber
-    ? `https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(
-        'Hi MR TECHNIQUES, I would like to discuss a photography/videography project.'
-      )}`
-    : null;
 
   return (
     <section
       id="contact"
-      className="relative py-20 sm:py-24 bg-[#08080b] border-t border-zinc-900 tech-grid-bg scroll-mt-20"
+      className="relative py-20 sm:py-24 bg-[#08080b] border-t border-zinc-900 scroll-mt-20"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono tracking-widest uppercase">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs tracking-widest uppercase">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_#34d399]" />
             {contact.eyebrow}
           </div>
-          <h2 className="font-display font-black text-3xl sm:text-5xl text-white tracking-tight">
+          <h2 className="font-display font-normal text-4xl sm:text-5xl text-white tracking-wide">
             {contact.heading} <span className="text-emerald-400">{contact.headingAccent}</span>
           </h2>
-          <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
-            {contact.description}
+          <p className="font-serif-editorial italic text-lg text-zinc-400 leading-relaxed">
+            Reach out directly on WhatsApp or prepare your enquiry below — it opens WhatsApp ready to send.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-          {/* Direct Channels */}
+          {/* Direct Channels: WhatsApp Primary + Instagram */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="p-6 rounded-3xl glass-panel border border-white/[0.08] space-y-4">
-              <div className="flex items-center justify-between text-xs font-mono">
-                <span className="text-zinc-400 flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-emerald-400" />
-                  OFFICIAL EMAIL
+            <div className="p-6 sm:p-7 rounded-3xl glass-panel border border-emerald-500/30 space-y-5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-emerald-400 flex items-center gap-2 tracking-wider uppercase font-medium">
+                  <MessageSquare className="w-4 h-4" />
+                  WhatsApp Direct
                 </span>
-                <span className="text-emerald-400">{contact.availabilityLabel}</span>
+                <span className="text-emerald-400 text-[10px] tracking-widest uppercase">
+                  {contact.availabilityLabel}
+                </span>
               </div>
-              <div className="font-mono text-sm text-white break-all">
-                {contact.email}
-              </div>
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="py-2.5 px-3 rounded-xl text-xs font-mono bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-white/[0.08] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
-                >
-                  {isCopied ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
-                      <span className="text-emerald-400">Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-                <a
-                  href={`mailto:${contact.email}`}
-                  className="py-2.5 px-3 rounded-xl text-xs font-mono bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 flex items-center justify-center gap-1.5 transition-all"
-                >
-                  <span>Mail App</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
-                </a>
-              </div>
-            </div>
 
-            {whatsappUrl && (
+              <p className="text-sm text-zinc-300 leading-relaxed">
+                Fastest way to check availability, discuss shoots, or request a quote.
+              </p>
+
               <a
-                href={whatsappUrl}
+                href={directWhatsAppUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-5 rounded-2xl glass-panel border border-emerald-500/30 hover:border-emerald-400/60 transition-all flex items-center justify-between group"
+                className="w-full py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold tracking-[0.16em] uppercase flex items-center justify-center gap-2 transition-colors shadow-[0_0_24px_rgba(16,185,129,0.25)]"
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
-                    <MessageSquare className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="font-display font-bold text-sm text-white">WhatsApp Direct</div>
-                    <div className="text-[11px] font-mono text-zinc-400">External quick chat</div>
-                  </div>
-                </div>
-                <ExternalLink className="w-4 h-4 text-zinc-400 group-hover:text-emerald-400 transition-colors" />
+                <MessageSquare className="w-4 h-4" />
+                <span>Chat on WhatsApp</span>
+                <ExternalLink className="w-3.5 h-3.5" />
               </a>
-            )}
+            </div>
 
             <a
               href={`https://instagram.com/${contact.instagramHandle}`}
@@ -224,25 +162,43 @@ export default function MediaContactSection({ contact }: MediaContactSectionProp
                   <InstagramIcon className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="font-display font-bold text-sm text-white">
+                  <div className="font-display text-base text-white">
                     @{contact.instagramHandle}
                   </div>
-                  <div className="text-[11px] font-mono text-zinc-400">Instagram profile</div>
+                  <div className="text-[11px] text-zinc-400">Instagram profile</div>
                 </div>
               </div>
               <ExternalLink className="w-4 h-4 text-zinc-400 group-hover:text-rose-400 transition-colors" />
             </a>
 
-            <div className="p-4 rounded-2xl bg-zinc-950/60 border border-white/[0.06] flex items-center gap-2 text-xs font-mono text-zinc-400">
+            <a
+              href={`mailto:${contact.email}`}
+              className="p-5 rounded-2xl glass-panel border border-white/[0.08] hover:border-cyan-500/40 transition-all flex items-center justify-between group"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-display text-base text-white truncate">
+                    {contact.email}
+                  </div>
+                  <div className="text-[11px] text-zinc-400">Email</div>
+                </div>
+              </div>
+              <ExternalLink className="w-4 h-4 text-zinc-400 group-hover:text-cyan-400 transition-colors shrink-0" />
+            </a>
+
+            <div className="p-4 rounded-2xl bg-zinc-950/60 border border-white/[0.06] flex items-center gap-2 text-xs text-zinc-400">
               <MapPin className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
               <span>{contact.locationLabel}</span>
             </div>
           </div>
 
-          {/* Enquiry Form */}
+          {/* Enquiry Form → Pre-fills WhatsApp */}
           <div className="lg:col-span-7">
             <div className="rounded-3xl glass-panel border border-white/[0.08] p-6 sm:p-8 shadow-2xl">
-              <form onSubmit={handleSubmit} noValidate className="space-y-4 font-mono text-xs">
+              <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label htmlFor="media-name" className="text-zinc-400 block uppercase tracking-wider">
@@ -254,10 +210,10 @@ export default function MediaContactSection({ contact }: MediaContactSectionProp
                       value={values.name}
                       onChange={(e) => setValues({ ...values, name: e.target.value })}
                       placeholder="Your name"
-                      className={`w-full px-4 py-3 rounded-xl bg-zinc-950/80 border text-white placeholder-zinc-600 focus:outline-none focus:ring-1 font-sans text-sm transition-all ${
+                      className={`w-full px-4 py-3 rounded-xl bg-zinc-950/80 border text-white placeholder-zinc-600 focus:outline-none focus:ring-1 text-sm transition-all ${
                         errors.name
                           ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
-                          : 'border-white/[0.1] focus:border-cyan-400 focus:ring-cyan-400'
+                          : 'border-white/[0.1] focus:border-emerald-400 focus:ring-emerald-400'
                       }`}
                     />
                     {errors.name && <p className="text-[11px] text-rose-400">{errors.name}</p>}
@@ -265,18 +221,18 @@ export default function MediaContactSection({ contact }: MediaContactSectionProp
 
                   <div className="space-y-1.5">
                     <label htmlFor="media-email" className="text-zinc-400 block uppercase tracking-wider">
-                      Email *
+                      Phone / Contact *
                     </label>
                     <input
                       id="media-email"
-                      type="email"
+                      type="text"
                       value={values.email}
                       onChange={(e) => setValues({ ...values, email: e.target.value })}
-                      placeholder="you@example.com"
-                      className={`w-full px-4 py-3 rounded-xl bg-zinc-950/80 border text-white placeholder-zinc-600 focus:outline-none focus:ring-1 font-sans text-sm transition-all ${
+                      placeholder="Your phone number or email"
+                      className={`w-full px-4 py-3 rounded-xl bg-zinc-950/80 border text-white placeholder-zinc-600 focus:outline-none focus:ring-1 text-sm transition-all ${
                         errors.email
                           ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
-                          : 'border-white/[0.1] focus:border-cyan-400 focus:ring-cyan-400'
+                          : 'border-white/[0.1] focus:border-emerald-400 focus:ring-emerald-400'
                       }`}
                     />
                     {errors.email && <p className="text-[11px] text-rose-400">{errors.email}</p>}
@@ -293,11 +249,11 @@ export default function MediaContactSection({ contact }: MediaContactSectionProp
                       type="text"
                       value={values.subject}
                       onChange={(e) => setValues({ ...values, subject: e.target.value })}
-                      placeholder="Project title or brief subject"
-                      className={`w-full px-4 py-3 rounded-xl bg-zinc-950/80 border text-white placeholder-zinc-600 focus:outline-none focus:ring-1 font-sans text-sm transition-all ${
+                      placeholder="Project title or shoot date"
+                      className={`w-full px-4 py-3 rounded-xl bg-zinc-950/80 border text-white placeholder-zinc-600 focus:outline-none focus:ring-1 text-sm transition-all ${
                         errors.subject
                           ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
-                          : 'border-white/[0.1] focus:border-cyan-400 focus:ring-cyan-400'
+                          : 'border-white/[0.1] focus:border-emerald-400 focus:ring-emerald-400'
                       }`}
                     />
                     {errors.subject && <p className="text-[11px] text-rose-400">{errors.subject}</p>}
@@ -311,7 +267,7 @@ export default function MediaContactSection({ contact }: MediaContactSectionProp
                       id="media-category"
                       value={values.category}
                       onChange={(e) => setValues({ ...values, category: e.target.value })}
-                      className="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-white/[0.1] text-white focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 font-sans text-sm cursor-pointer"
+                      className="w-full px-4 py-3 rounded-xl bg-zinc-950 border border-white/[0.1] text-white focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 text-sm cursor-pointer"
                     >
                       {contact.categories.map((cat) => (
                         <option key={cat.id} value={cat.value}>
@@ -332,41 +288,40 @@ export default function MediaContactSection({ contact }: MediaContactSectionProp
                     value={values.message}
                     onChange={(e) => setValues({ ...values, message: e.target.value })}
                     placeholder="Share project scope, preferred dates, location, and deliverables..."
-                    className={`w-full px-4 py-3 rounded-xl bg-zinc-950/80 border text-white placeholder-zinc-600 focus:outline-none focus:ring-1 font-sans text-sm transition-all resize-y ${
+                    className={`w-full px-4 py-3 rounded-xl bg-zinc-950/80 border text-white placeholder-zinc-600 focus:outline-none focus:ring-1 text-sm transition-all resize-y ${
                       errors.message
                         ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500'
-                        : 'border-white/[0.1] focus:border-cyan-400 focus:ring-cyan-400'
+                        : 'border-white/[0.1] focus:border-emerald-400 focus:ring-emerald-400'
                     }`}
                   />
                   {errors.message && <p className="text-[11px] text-rose-400">{errors.message}</p>}
                 </div>
 
-                {/* Status / Error / Backend Notice */}
                 {status !== 'idle' && statusMessage && (
                   <div
                     role="status"
                     className={`p-4 rounded-xl border text-xs leading-relaxed flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                      status === 'success'
+                      status === 'ready'
                         ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                        : status === 'backend-missing'
-                        ? 'bg-amber-500/10 border-amber-500/30 text-amber-200'
                         : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
                     }`}
                   >
                     <div className="flex items-start gap-2">
-                      {status === 'success' ? (
+                      {status === 'ready' ? (
                         <Check className="w-4 h-4 shrink-0 mt-0.5" />
                       ) : (
                         <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                       )}
                       <span>{statusMessage}</span>
                     </div>
-                    {status === 'backend-missing' && (
+                    {status === 'ready' && (
                       <a
-                        href={mailtoUrl}
-                        className="px-3 py-1.5 rounded-lg bg-amber-400 text-black font-semibold whitespace-nowrap text-center hover:bg-amber-300 transition-colors"
+                        href={prefilledWhatsAppUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-3 py-1.5 rounded-lg bg-emerald-500 text-black font-semibold whitespace-nowrap text-center hover:bg-emerald-400 transition-colors"
                       >
-                        Open Email Draft →
+                        Open WhatsApp →
                       </a>
                     )}
                   </div>
@@ -374,11 +329,10 @@ export default function MediaContactSection({ contact }: MediaContactSectionProp
 
                 <button
                   type="submit"
-                  disabled={status === 'submitting'}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-black font-mono text-xs font-bold tracking-wider uppercase flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_0_25px_rgba(16,185,129,0.25)]"
+                  className="w-full py-3.5 px-6 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-bold tracking-[0.16em] uppercase flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_0_25px_rgba(16,185,129,0.25)]"
                 >
                   <Send className="w-4 h-4" />
-                  <span>{status === 'submitting' ? 'Sending...' : 'Send Enquiry'}</span>
+                  <span>Continue to WhatsApp</span>
                 </button>
               </form>
             </div>

@@ -267,7 +267,7 @@ export default function PhotographyGallerySection({
                     />
 
                     {/* Subtle blur + translucent overlay on hover */}
-                    <div className="pointer-events-none absolute inset-0 bg-black/0 group-hover:bg-black/48 transition-colors duration-500 ease-out flex flex-col justify-between p-3.5 sm:p-5">
+                    <div className="photo-hover-overlay pointer-events-none absolute inset-0 bg-black/0 group-hover:bg-black/48 transition-colors duration-500 ease-out flex flex-col justify-between p-3.5 sm:p-5">
                       <div className="flex justify-end opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <span className="btn-editorial-glass !py-1 !px-2.5 !text-[10px]">
                           Open

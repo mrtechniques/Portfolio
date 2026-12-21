@@ -75,7 +75,11 @@ class PersistentCmsMediaProvider implements MediaContentProvider {
           posts: reels,
         },
         socialLinks,
-        contact: db.siteContent.contact,
+        contact: {
+          ...db.siteContent.contact,
+          whatsappNumber:
+            db.siteContent.contact.whatsappNumber || SAMPLE_MEDIA_DATA.contact.whatsappNumber,
+        },
       };
     } catch {
       return SAMPLE_MEDIA_DATA;

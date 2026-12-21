@@ -662,12 +662,195 @@ export function ContentManager({
         </div>
       </div>
 
+      {/* Gear Dossier / Production Kit (Show/Hide + Full Editor) */}
+      <div className="rounded-xl border border-white/10 bg-zinc-950 p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-white/[0.08]">
+          <div>
+            <h2 className="text-sm font-medium text-white">Equipment &amp; Approach — Production Kit</h2>
+            <p className="text-[11px] text-zinc-500 mt-0.5">
+              Customize gear categories/items or hide this entire section from the public website.
+            </p>
+          </div>
+
+          <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={form.about.showEquipment !== false}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  about: { ...form.about, showEquipment: e.target.checked },
+                })
+              }
+              className="w-4 h-4 accent-[#f4f1ea]"
+            />
+            <span className="text-xs text-zinc-200">
+              {form.about.showEquipment !== false ? 'Visible on site' : 'Hidden from site'}
+            </span>
+          </label>
+        </div>
+
+        <div className="space-y-4">
+          {form.about.equipmentGroups.map((group, gIdx) => (
+            <div key={group.id} className="rounded-lg border border-white/[0.08] bg-[#0c0c10] p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <input
+                  value={group.category}
+                  onChange={(e) => {
+                    const next = [...form.about.equipmentGroups];
+                    next[gIdx] = { ...group, category: e.target.value };
+                    setForm({ ...form, about: { ...form.about, equipmentGroups: next } });
+                  }}
+                  placeholder="Category name"
+                  className="flex-1 min-w-[180px] rounded-md bg-zinc-950 border border-white/12 px-3 py-1.5 text-white font-medium"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = form.about.equipmentGroups.filter((_, i) => i !== gIdx);
+                    setForm({ ...form, about: { ...form.about, equipmentGroups: next } });
+                  }}
+                  className="text-rose-400 hover:text-rose-300 text-[11px] inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Remove Group
+                </button>
+              </div>
+
+              <input
+                value={group.description}
+                onChange={(e) => {
+                  const next = [...form.about.equipmentGroups];
+                  next[gIdx] = { ...group, description: e.target.value };
+                  setForm({ ...form, about: { ...form.about, equipmentGroups: next } });
+                }}
+                placeholder="Short category description"
+                className="w-full rounded-md bg-zinc-950 border border-white/10 px-3 py-1.5 text-zinc-300"
+              />
+
+              <div className="space-y-2">
+                {group.items.map((item, iIdx) => (
+                  <div key={iIdx} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                    <input
+                      value={item.name}
+                      onChange={(e) => {
+                        const nextGroups = [...form.about.equipmentGroups];
+                        const nextItems = [...group.items];
+                        nextItems[iIdx] = { ...item, name: e.target.value };
+                        nextGroups[gIdx] = { ...group, items: nextItems };
+                        setForm({ ...form, about: { ...form.about, equipmentGroups: nextGroups } });
+                      }}
+                      placeholder="Gear name"
+                      className="sm:col-span-4 rounded-md bg-zinc-950 border border-white/10 px-2.5 py-1.5 text-white"
+                    />
+                    <input
+                      value={item.details}
+                      onChange={(e) => {
+                        const nextGroups = [...form.about.equipmentGroups];
+                        const nextItems = [...group.items];
+                        nextItems[iIdx] = { ...item, details: e.target.value };
+                        nextGroups[gIdx] = { ...group, items: nextItems };
+                        setForm({ ...form, about: { ...form.about, equipmentGroups: nextGroups } });
+                      }}
+                      placeholder="Details / specs"
+                      className="sm:col-span-5 rounded-md bg-zinc-950 border border-white/10 px-2.5 py-1.5 text-zinc-300"
+                    />
+                    <input
+                      value={item.badge}
+                      onChange={(e) => {
+                        const nextGroups = [...form.about.equipmentGroups];
+                        const nextItems = [...group.items];
+                        nextItems[iIdx] = { ...item, badge: e.target.value };
+                        nextGroups[gIdx] = { ...group, items: nextItems };
+                        setForm({ ...form, about: { ...form.about, equipmentGroups: nextGroups } });
+                      }}
+                      placeholder="Badge"
+                      className="sm:col-span-2 rounded-md bg-zinc-950 border border-white/10 px-2.5 py-1.5 text-zinc-300"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const nextGroups = [...form.about.equipmentGroups];
+                        const nextItems = group.items.filter((_, idx) => idx !== iIdx);
+                        nextGroups[gIdx] = { ...group, items: nextItems };
+                        setForm({ ...form, about: { ...form.about, equipmentGroups: nextGroups } });
+                      }}
+                      aria-label="Remove gear item"
+                      className="sm:col-span-1 text-rose-400 hover:text-rose-300 flex justify-center cursor-pointer"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const nextGroups = [...form.about.equipmentGroups];
+                    const nextItems = [
+                      ...group.items,
+                      { name: '', details: '', badge: 'Gear' },
+                    ];
+                    nextGroups[gIdx] = { ...group, items: nextItems };
+                    setForm({ ...form, about: { ...form.about, equipmentGroups: nextGroups } });
+                  }}
+                  className="text-[11px] text-zinc-400 hover:text-white inline-flex items-center gap-1 pt-1 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Gear Item
+                </button>
+              </div>
+            </div>
+          ))}
+
+          <button
+            type="button"
+            onClick={() => {
+              const nextGroups = [
+                ...form.about.equipmentGroups,
+                {
+                  id: `eq-${Date.now()}`,
+                  category: 'New Category',
+                  description: '',
+                  items: [{ name: '', details: '', badge: 'Kit' }],
+                },
+              ];
+              setForm({ ...form, about: { ...form.about, equipmentGroups: nextGroups } });
+            }}
+            className="px-3.5 py-2 rounded-lg border border-white/15 text-zinc-200 hover:bg-white/[0.05] text-xs inline-flex items-center gap-1.5 cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" /> Add Equipment Category
+          </button>
+        </div>
+      </div>
+
       <div className="rounded-xl border border-white/10 bg-zinc-950 p-6 space-y-4">
         <h2 className="text-sm font-medium text-white">Contact &amp; Social</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label className="space-y-1">
+            <span className="text-zinc-400">WhatsApp Number (with country code)</span>
+            <input
+              value={form.contact.whatsappNumber || ''}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  contact: { ...form.contact, whatsappNumber: e.target.value },
+                })
+              }
+              placeholder="919567272816"
+              className="w-full rounded-lg bg-[#0c0c10] border border-white/12 px-3 py-2 text-white"
+            />
+          </label>
           <label className="space-y-1">
             <span className="text-zinc-400">Email</span>
-            <input value={form.contact.email} onChange={(e) => setForm({ ...form, contact: { ...form.contact, email: e.target.value } })} className="w-full rounded-lg bg-[#0c0c10] border border-white/12 px-3 py-2 text-white" />
+            <input
+              value={form.contact.email}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  contact: { ...form.contact, email: e.target.value },
+                })
+              }
+              className="w-full rounded-lg bg-[#0c0c10] border border-white/12 px-3 py-2 text-white"
+            />
           </label>
           <label className="space-y-1">
             <span className="text-zinc-400">Instagram Handle</span>

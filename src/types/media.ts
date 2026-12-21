@@ -167,6 +167,7 @@ export interface AboutContentConfig {
   videographyExperience: string;
   creativeApproach: string;
   skillGroups: AboutSkillGroup[];
+  showEquipment?: boolean;
   equipmentGroups: AboutEquipmentGroup[];
 }
 
