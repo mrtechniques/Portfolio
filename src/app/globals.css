@@ -500,6 +500,28 @@ body.media-fullscreen-open header {
   pointer-events: none !important;
   transform: translateY(-100%) !important;
 }
+
+/* Keep the Sony Alpha camera control panel dark & tactile in light mode too */
+html.light-theme .sony-camera-panel {
+  background-color: rgba(10, 10, 14, 0.86) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f4f1ea !important;
+}
+html.light-theme .sony-camera-panel p,
+html.light-theme .sony-camera-panel span,
+html.light-theme .sony-camera-panel div,
+html.light-theme .sony-camera-panel button {
+  color: inherit;
+  text-shadow: none !important;
+}
+html.light-theme .sony-camera-panel .text-zinc-200,
+html.light-theme .sony-camera-panel .text-white {
+  color: #f4f1ea !important;
+}
+html.light-theme .sony-camera-panel .text-zinc-300,
+html.light-theme .sony-camera-panel .text-zinc-400 {
+  color: #b4b4bd !important;
+}
 html.light-theme [role="dialog"] h3,
 html.light-theme [role="dialog"] p,
 html.light-theme [role="dialog"] span,
