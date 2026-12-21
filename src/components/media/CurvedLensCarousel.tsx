@@ -261,6 +261,7 @@ export default function CurvedLensCarousel({
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('media-fullscreen-open');
 
     const focusTimer = setTimeout(() => {
       closeButtonRef.current?.focus({ preventScroll: true });
@@ -283,6 +284,7 @@ export default function CurvedLensCarousel({
     return () => {
       clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
+      document.body.classList.remove('media-fullscreen-open');
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [handleClose, stepTo]);
@@ -718,7 +720,7 @@ export default function CurvedLensCarousel({
       role="dialog"
       aria-modal="true"
       aria-label={`Fullscreen viewer: ${activePhoto.title}`}
-      className="fixed inset-0 z-[120] bg-[#050507]/98 backdrop-blur-md flex flex-col overflow-hidden select-none"
+      className="fixed inset-0 z-[9999] bg-[#050507]/98 backdrop-blur-md flex flex-col overflow-hidden select-none"
     >
       {/* Top Bar */}
       <div className="relative z-30 flex items-center justify-between px-5 sm:px-8 h-16 shrink-0">

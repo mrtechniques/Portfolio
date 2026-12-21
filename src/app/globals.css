@@ -489,6 +489,13 @@ html.light-theme [role="dialog"] {
   background-color: rgba(5, 5, 7, 0.98) !important;
   color: #f4f1ea !important;
 }
+
+/* Hide top navigation bar whenever a fullscreen image or video modal is open */
+body.media-fullscreen-open header {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translateY(-100%) !important;
+}
 html.light-theme [role="dialog"] h3,
 html.light-theme [role="dialog"] p,
 html.light-theme [role="dialog"] span,

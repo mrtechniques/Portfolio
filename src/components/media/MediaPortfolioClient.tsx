@@ -78,8 +78,8 @@ export default function MediaPortfolioClient({ data }: MediaPortfolioClientProps
         navItems={data.navigation}
       />
 
-      {/* Media Portfolio Content Flow */}
-      <div id="media-home" className="relative z-10 scroll-mt-0">
+      {/* Media Portfolio Content Flow (no z-index here so fullscreen modals stack above nav) */}
+      <div id="media-home" className="relative scroll-mt-0">
         {/* Tight, Balanced Editorial Hero with Customizable Background Portrait */}
         <section className="relative overflow-hidden py-24 sm:py-32 bg-[#08080b]">
           {data.heroBgUrl && (

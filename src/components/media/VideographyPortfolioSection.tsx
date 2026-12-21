@@ -36,9 +36,11 @@ export default function VideographyPortfolioSection({
     };
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('media-fullscreen-open');
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.classList.remove('media-fullscreen-open');
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [activeVideo]);
@@ -187,7 +189,7 @@ export default function VideographyPortfolioSection({
             role="dialog"
             aria-modal="true"
             aria-label={activeVideo.title}
-            className="fixed inset-0 z-[120] flex items-center justify-center p-4 sm:p-8 bg-[#050507]/96 backdrop-blur-md"
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-8 bg-[#050507]/96 backdrop-blur-md"
             onClick={closeProject}
           >
             <motion.div
