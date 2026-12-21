@@ -105,20 +105,20 @@ function RotaryDial({
   };
 
   return (
-    <div className="flex flex-col items-center gap-2 min-w-0">
-      <span className="text-[10px] tracking-[0.22em] uppercase text-zinc-400">
+    <div className="flex flex-col items-center gap-1.5 min-w-0">
+      <span className="text-[9px] tracking-[0.2em] uppercase text-zinc-400">
         {label}
       </span>
 
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
           onClick={() => onChange(clampIdx(index - 1))}
           disabled={index <= 0}
           aria-label={`Decrease ${label}`}
-          className="w-7 h-7 rounded-full border border-white/15 bg-black/45 hover:bg-white/12 disabled:opacity-30 flex items-center justify-center text-zinc-200 transition-colors cursor-pointer"
+          className="w-6 h-6 rounded-full border border-white/15 bg-black/45 hover:bg-white/12 disabled:opacity-30 flex items-center justify-center text-zinc-200 transition-colors cursor-pointer"
         >
-          <Minus className="w-3 h-3" />
+          <Minus className="w-2.5 h-2.5" />
         </button>
 
         {/* Interactive Rotary Knurled Dial */}
@@ -135,16 +135,16 @@ function RotaryDial({
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
           onKeyDown={handleKeyDown}
-          className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full border border-white/25 bg-gradient-to-b from-zinc-700/80 via-zinc-900 to-black shadow-[inset_0_2px_4px_rgba(255,255,255,0.14),0_6px_16px_rgba(0,0,0,0.6)] cursor-ew-resize touch-none select-none flex items-center justify-center focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
+          className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-white/25 bg-gradient-to-b from-zinc-700/80 via-zinc-900 to-black shadow-[inset_0_2px_4px_rgba(255,255,255,0.14),0_6px_14px_rgba(0,0,0,0.6)] cursor-ew-resize touch-none select-none flex items-center justify-center focus:outline-none focus-visible:ring-1 focus-visible:ring-amber-400"
           style={{
             transform: `rotate(${rotationDeg}deg)`,
             transition: isDragging ? 'none' : 'transform 160ms ease-out',
           }}
         >
           {/* Knurled tick marks ring */}
-          <span className="absolute inset-[3px] rounded-full border border-dashed border-white/25 pointer-events-none" />
+          <span className="absolute inset-[2px] rounded-full border border-dashed border-white/25 pointer-events-none" />
           {/* Sony orange/amber indicator notch */}
-          <span className="absolute top-1.5 left-1/2 -translate-x-1/2 w-[3px] h-2.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.75)] pointer-events-none" />
+          <span className="absolute top-1 left-1/2 -translate-x-1/2 w-[2.5px] h-2 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.75)] pointer-events-none" />
         </div>
 
         <button
@@ -152,18 +152,18 @@ function RotaryDial({
           onClick={() => onChange(clampIdx(index + 1))}
           disabled={index >= maxIndex}
           aria-label={`Increase ${label}`}
-          className="w-7 h-7 rounded-full border border-white/15 bg-black/45 hover:bg-white/12 disabled:opacity-30 flex items-center justify-center text-zinc-200 transition-colors cursor-pointer"
+          className="w-6 h-6 rounded-full border border-white/15 bg-black/45 hover:bg-white/12 disabled:opacity-30 flex items-center justify-center text-zinc-200 transition-colors cursor-pointer"
         >
-          <Plus className="w-3 h-3" />
+          <Plus className="w-2.5 h-2.5" />
         </button>
       </div>
 
       <div className="text-center leading-tight">
-        <div className="text-xs sm:text-sm font-semibold text-white tabular-nums tracking-wider">
+        <div className="text-[11px] sm:text-xs font-semibold text-white tabular-nums tracking-wider">
           {valueLabel}
         </div>
         {subLabel && (
-          <div className="text-[9px] text-zinc-400 tracking-wider uppercase mt-0.5">
+          <div className="text-[8px] text-zinc-400 tracking-wider uppercase mt-0.5">
             {subLabel}
           </div>
         )}
@@ -365,10 +365,10 @@ export default function SonyCameraHero({
         {/* Compact Sony Alpha-Inspired Interactive Exposure Panel */}
         <div
           aria-label="Interactive camera exposure controls"
-          className="sony-camera-panel mt-12 sm:mt-16 max-w-2xl mx-auto rounded-2xl border border-white/14 bg-[#0a0a0e]/74 backdrop-blur-xl px-4 py-4 sm:px-6 sm:py-5 shadow-[0_18px_48px_rgba(0,0,0,0.45)]"
+          className="sony-camera-panel mt-10 sm:mt-12 max-w-lg mx-auto rounded-xl border border-white/14 bg-[#0a0a0e]/74 backdrop-blur-xl px-3.5 py-3 sm:px-5 sm:py-3.5 shadow-[0_14px_36px_rgba(0,0,0,0.45)]"
         >
           {/* Compact Top Readout Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-white/[0.08] text-[11px] tracking-[0.16em] uppercase tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-3 border-b border-white/[0.08] text-[10px] tracking-[0.15em] uppercase tabular-nums">
             <div className="flex items-center gap-2 text-zinc-200 font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
               <span>
@@ -377,9 +377,9 @@ export default function SonyCameraHero({
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
               <span
-                className={`text-[10px] font-semibold ${
+                className={`text-[9px] font-semibold ${
                   Math.abs(sim.totalEV) < 0.25 ? 'text-emerald-400' : 'text-amber-300'
                 }`}
               >
@@ -389,16 +389,16 @@ export default function SonyCameraHero({
                 type="button"
                 onClick={handleReset}
                 disabled={isDefault}
-                className="inline-flex items-center gap-1 text-[10px] tracking-[0.14em] uppercase text-zinc-300 hover:text-white disabled:opacity-35 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-[9px] tracking-[0.14em] uppercase text-zinc-300 hover:text-white disabled:opacity-35 transition-colors cursor-pointer"
               >
-                <RotateCcw className="w-3 h-3" />
+                <RotateCcw className="w-2.5 h-2.5" />
                 <span>Reset</span>
               </button>
             </div>
           </div>
 
           {/* Three Interactive Rotary Dials */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-4 items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-3 items-center">
             <RotaryDial
               label="ISO"
               valueLabel={`ISO ${iso}`}
@@ -424,10 +424,6 @@ export default function SonyCameraHero({
               onChange={setShutterIdx}
             />
           </div>
-
-          <p className="mt-4 pt-3 border-t border-white/[0.06] text-[10px] tracking-[0.12em] text-zinc-400">
-            Simulated exposure preview — drag dials, use arrows, or tap +/- (not RAW sensor processing)
-          </p>
         </div>
       </div>
     </section>
