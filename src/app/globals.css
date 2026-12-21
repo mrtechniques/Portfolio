@@ -78,8 +78,10 @@
 
 /* =========================================
    Deliberate Editorial Button Design System
+   Wrapped in @layer components so Tailwind responsive
+   utilities like hidden / lg:hidden always win.
    ========================================= */
-
+@layer components {
 /* 1. Text button with animated hairline underline */
 .btn-editorial-link {
   position: relative;
@@ -215,6 +217,7 @@
   border-color: rgba(255, 255, 255, 0.42);
   background-color: rgba(24, 24, 30, 0.78);
   color: #ffffff;
+}
 }
 
 /* Film Grain Texture */
@@ -493,6 +496,7 @@ html.light-theme [role="dialog"] {
 /* Hide top navigation bar whenever a fullscreen image or video modal is open */
 body.media-fullscreen-open header {
   opacity: 0 !important;
+  visibility: hidden !important;
   pointer-events: none !important;
   transform: translateY(-100%) !important;
 }

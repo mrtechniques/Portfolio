@@ -21,9 +21,29 @@ export default function MediaNavigation({
   const [activeSection, setActiveSection] = useState<string>('');
   const [isScrolled, setIsScrolled] = useState(false);
   const [isInIntro, setIsInIntro] = useState(true);
+  const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    const syncFullscreen = () => {
+      setIsFullscreenOpen(
+        document.body.classList.contains('media-fullscreen-open') ||
+          Boolean(document.fullscreenElement)
+      );
+    };
+
+    const observer = new MutationObserver(syncFullscreen);
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    syncFullscreen();
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+    };
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -79,6 +99,10 @@ export default function MediaNavigation({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [mobileMenuOpen]);
+
+  if (isFullscreenOpen) {
+    return null;
+  }
 
   return (
     <>
@@ -153,15 +177,17 @@ export default function MediaNavigation({
                 <Moon className="w-3.5 h-3.5" />
               )}
             </button>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={mobileMenuOpen}
-              className="lg:hidden btn-editorial-icon !w-9 !h-9"
-            >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
+            <div className="lg:hidden">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={mobileMenuOpen}
+                className="btn-editorial-icon !w-9 !h-9"
+              >
+                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              </button>
+            </div>
           </div>
         </div>
       </header>
