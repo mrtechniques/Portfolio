@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { MediaPhotoAsset } from '@/types/media';
+import { useMediaViewerLock } from '@/lib/media/scrollLock';
 
 interface CurvedLensCarouselProps {
   photos: MediaPhotoAsset[];
@@ -257,12 +258,11 @@ export default function CurvedLensCarousel({
     [total, useFallback]
   );
 
-  // Lock background scroll & keyboard controls
-  useEffect(() => {
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.body.classList.add('media-fullscreen-open');
+  // Acquire shared reference-counted viewport scroll lock
+  useMediaViewerLock(true);
 
+  // Keyboard controls & initial focus
+  useEffect(() => {
     const focusTimer = setTimeout(() => {
       closeButtonRef.current?.focus({ preventScroll: true });
     }, 60);
@@ -283,8 +283,6 @@ export default function CurvedLensCarousel({
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       clearTimeout(focusTimer);
-      document.body.style.overflow = previousOverflow;
-      document.body.classList.remove('media-fullscreen-open');
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [handleClose, stepTo]);
@@ -720,7 +718,7 @@ export default function CurvedLensCarousel({
       role="dialog"
       aria-modal="true"
       aria-label={`Fullscreen viewer: ${activePhoto.title}`}
-      className="fixed inset-0 z-[9999] bg-[#050507]/98 backdrop-blur-md flex flex-col overflow-hidden select-none"
+      className="fixed inset-0 z-[9999] bg-[#050507]/98 backdrop-blur-md flex flex-col overflow-hidden overscroll-none select-none"
     >
       {/* Top Bar */}
       <div className="relative z-30 flex items-center justify-between px-5 sm:px-8 h-16 shrink-0">
@@ -754,7 +752,7 @@ export default function CurvedLensCarousel({
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative flex-1 min-h-0 w-full cursor-grab active:cursor-grabbing touch-pan-y flex items-center justify-center"
+        className="relative flex-1 min-h-0 w-full cursor-grab active:cursor-grabbing touch-none overscroll-none flex items-center justify-center"
       >
         {!useFallback ? (
           <canvas

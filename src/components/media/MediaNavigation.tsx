@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Menu, X, Sun, Moon } from 'lucide-react';
 import { NavItemConfig } from '@/types/media';
 import { useTheme } from '@/context/ThemeContext';
+import { getIsMediaViewerOpen, subscribeMediaViewer } from '@/lib/media/scrollLock';
 
 interface MediaNavigationProps {
   brandName: string;
@@ -12,6 +13,10 @@ interface MediaNavigationProps {
   logoUrl?: string;
   navItems: NavItemConfig[];
 }
+
+const AUTO_HIDE_DELAY_MS = 650;
+const TOUCH_REVEAL_DELAY_MS = 2200;
+const TOP_EDGE_ZONE_PX = 84;
 
 export default function MediaNavigation({
   brandName,
@@ -22,38 +27,126 @@ export default function MediaNavigation({
   const [isScrolled, setIsScrolled] = useState(false);
   const [isInIntro, setIsInIntro] = useState(true);
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+  const [isNavVisible, setIsNavVisible] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   const { theme, toggleTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
 
+  const hideTimerRef = useRef<number | null>(null);
+  const isHoveringHeaderRef = useRef(false);
+  const isFocusInsideRef = useRef(false);
+  const isInTopZoneRef = useRef(false);
+  const isInIntroRef = useRef(true);
+  const isFullscreenRef = useRef(false);
+  const mobileMenuOpenRef = useRef(false);
+
+  const clearHideTimer = useCallback(() => {
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleAutoHide = useCallback(
+    (delayMs: number = AUTO_HIDE_DELAY_MS) => {
+      clearHideTimer();
+      if (
+        isInIntroRef.current ||
+        isFullscreenRef.current ||
+        mobileMenuOpenRef.current ||
+        isHoveringHeaderRef.current ||
+        isFocusInsideRef.current ||
+        isInTopZoneRef.current
+      ) {
+        return;
+      }
+      hideTimerRef.current = window.setTimeout(() => {
+        if (
+          !isHoveringHeaderRef.current &&
+          !isFocusInsideRef.current &&
+          !isInTopZoneRef.current &&
+          !mobileMenuOpenRef.current
+        ) {
+          setIsNavVisible(false);
+        }
+        hideTimerRef.current = null;
+      }, delayMs);
+    },
+    [clearHideTimer]
+  );
+
+  const revealNav = useCallback(
+    (autoHideDelay: number = AUTO_HIDE_DELAY_MS) => {
+      if (isInIntroRef.current || isFullscreenRef.current) return;
+      setIsNavVisible(true);
+      scheduleAutoHide(autoHideDelay);
+    },
+    [scheduleAutoHide]
+  );
+
+  // Keep mobile menu ref in sync and manage auto-hide timer
+  useEffect(() => {
+    mobileMenuOpenRef.current = mobileMenuOpen;
+    if (mobileMenuOpen) {
+      clearHideTimer();
+    } else if (!isInIntroRef.current && !isFullscreenRef.current) {
+      scheduleAutoHide(AUTO_HIDE_DELAY_MS);
+    }
+  }, [mobileMenuOpen, clearHideTimer, scheduleAutoHide]);
+
+  // Synchronize immediately with shared fullscreen viewer state & native Fullscreen API
   useEffect(() => {
     const syncFullscreen = () => {
-      setIsFullscreenOpen(
-        document.body.classList.contains('media-fullscreen-open') ||
-          Boolean(document.fullscreenElement)
-      );
+      const open = getIsMediaViewerOpen();
+      isFullscreenRef.current = open;
+      setIsFullscreenOpen(open);
+      if (open) {
+        clearHideTimer();
+        setIsNavVisible(false);
+        setMobileMenuOpen(false);
+      } else if (!isInIntroRef.current) {
+        // Restore navbar briefly on exit, then resume auto-hide
+        setIsNavVisible(true);
+        scheduleAutoHide(AUTO_HIDE_DELAY_MS);
+      }
     };
 
+    const unsubscribe = subscribeMediaViewer(syncFullscreen);
     const observer = new MutationObserver(syncFullscreen);
     observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     document.addEventListener('fullscreenchange', syncFullscreen);
     syncFullscreen();
 
     return () => {
+      unsubscribe();
       observer.disconnect();
       document.removeEventListener('fullscreenchange', syncFullscreen);
     };
-  }, []);
+  }, [clearHideTimer, scheduleAutoHide]);
 
+  // Track scroll position, active section, and fast idle auto-hide
   useEffect(() => {
     const handleScroll = () => {
+      if (isFullscreenRef.current) return;
+
       setIsScrolled(window.scrollY > 40);
 
       const introEl = document.getElementById('intro-sequence');
-      if (introEl) {
-        setIsInIntro(introEl.getBoundingClientRect().bottom > 80);
+      const nowInIntro = introEl ? introEl.getBoundingClientRect().bottom > 80 : false;
+      const wasInIntro = isInIntroRef.current;
+      isInIntroRef.current = nowInIntro;
+      setIsInIntro(nowInIntro);
+
+      if (nowInIntro) {
+        clearHideTimer();
+        setIsNavVisible(false);
+      } else if (wasInIntro) {
+        // Just exited the intro: show immediately and schedule fast auto-hide
+        revealNav(AUTO_HIDE_DELAY_MS);
       } else {
-        setIsInIntro(false);
+        // Active scrolling: keep visible without flicker and reset idle timer
+        revealNav(AUTO_HIDE_DELAY_MS);
       }
 
       const sectionIds = navItems
@@ -73,8 +166,54 @@ export default function MediaNavigation({
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [navItems]);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      clearHideTimer();
+    };
+  }, [navItems, clearHideTimer, revealNav]);
+
+  // Reveal immediately on pointer approaching top edge (desktop) or tap near top (mobile)
+  useEffect(() => {
+    const handlePointerMove = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') return;
+      if (isInIntroRef.current || isFullscreenRef.current) return;
+
+      const nearTop = e.clientY <= TOP_EDGE_ZONE_PX;
+      if (nearTop) {
+        isInTopZoneRef.current = true;
+        clearHideTimer();
+        setIsNavVisible(true);
+      } else if (isInTopZoneRef.current) {
+        isInTopZoneRef.current = false;
+        scheduleAutoHide(AUTO_HIDE_DELAY_MS);
+      }
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (isInIntroRef.current || isFullscreenRef.current) return;
+      const touch = e.touches[0];
+      if (!touch) return;
+      if (touch.clientY <= TOP_EDGE_ZONE_PX) {
+        revealNav(TOUCH_REVEAL_DELAY_MS);
+      }
+    };
+
+    const handleMouseLeaveWindow = () => {
+      isInTopZoneRef.current = false;
+      isHoveringHeaderRef.current = false;
+      scheduleAutoHide(AUTO_HIDE_DELAY_MS);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
+    document.addEventListener('mouseleave', handleMouseLeaveWindow);
+
+    return () => {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('touchstart', handleTouchStart);
+      document.removeEventListener('mouseleave', handleMouseLeaveWindow);
+    };
+  }, [clearHideTimer, scheduleAutoHide, revealNav]);
 
   const handleNavClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, href: string, sectionId?: string) => {
@@ -86,9 +225,10 @@ export default function MediaNavigation({
         if (target) {
           target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
+        scheduleAutoHide(AUTO_HIDE_DELAY_MS);
       }
     },
-    []
+    [scheduleAutoHide]
   );
 
   useEffect(() => {
@@ -104,13 +244,43 @@ export default function MediaNavigation({
     return null;
   }
 
+  const shouldShowHeader = !isInIntro && (isNavVisible || mobileMenuOpen);
+
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          isInIntro
-            ? 'opacity-0 -translate-y-4 pointer-events-none'
-            : 'opacity-100 translate-y-0 pointer-events-auto'
+        onMouseEnter={() => {
+          isHoveringHeaderRef.current = true;
+          clearHideTimer();
+          if (!isInIntroRef.current && !isFullscreenRef.current) {
+            setIsNavVisible(true);
+          }
+        }}
+        onMouseLeave={() => {
+          isHoveringHeaderRef.current = false;
+          scheduleAutoHide(AUTO_HIDE_DELAY_MS);
+        }}
+        onFocusCapture={() => {
+          isFocusInsideRef.current = true;
+          clearHideTimer();
+          if (!isInIntroRef.current && !isFullscreenRef.current) {
+            setIsNavVisible(true);
+          }
+        }}
+        onBlurCapture={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            isFocusInsideRef.current = false;
+            scheduleAutoHide(AUTO_HIDE_DELAY_MS);
+          }
+        }}
+        className={`fixed top-0 left-0 right-0 z-50 ${
+          prefersReducedMotion
+            ? 'transition-none'
+            : 'transition-[opacity,transform,background-color,padding] duration-200 ease-out'
+        } ${
+          shouldShowHeader
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 -translate-y-full pointer-events-none'
         } ${
           isScrolled
             ? 'bg-[#08080b]/88 backdrop-blur-md border-b border-[#f4f1ea]/[0.08] py-4'
@@ -200,7 +370,7 @@ export default function MediaNavigation({
             initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
             className="fixed inset-0 z-40 lg:hidden bg-[#08080b]/97 backdrop-blur-xl flex flex-col justify-center px-8"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-6">
@@ -211,7 +381,7 @@ export default function MediaNavigation({
                   onClick={(e) => handleNavClick(e, item.href, item.sectionId)}
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: idx * 0.04 }}
+                  transition={{ duration: prefersReducedMotion ? 0 : 0.25, delay: prefersReducedMotion ? 0 : idx * 0.03 }}
                   className="font-display text-3xl sm:text-4xl text-[#f4f1ea] hover:text-white tracking-wide transition-colors"
                 >
                   {item.label}

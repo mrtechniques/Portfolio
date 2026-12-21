@@ -6,6 +6,7 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Play, X, ArrowUpRight } from 'lucide-react';
 import { MediaVideoProject, VideoCategoryConfig } from '@/types/media';
 import { aspectRatioToCss } from '@/lib/media/utils';
+import { useMediaViewerLock } from '@/lib/media/scrollLock';
 
 interface VideographyPortfolioSectionProps {
   categories: VideoCategoryConfig[];
@@ -26,6 +27,8 @@ export default function VideographyPortfolioSection({
       ? videos
       : videos.filter((v) => v.category === selectedCategory);
 
+  useMediaViewerLock(Boolean(activeVideo));
+
   useEffect(() => {
     if (!activeVideo) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -34,13 +37,8 @@ export default function VideographyPortfolioSection({
         setShouldPlayModalVideo(false);
       }
     };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.body.classList.add('media-fullscreen-open');
     window.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
-      document.body.classList.remove('media-fullscreen-open');
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [activeVideo]);
@@ -189,7 +187,7 @@ export default function VideographyPortfolioSection({
             role="dialog"
             aria-modal="true"
             aria-label={activeVideo.title}
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-8 bg-[#050507]/96 backdrop-blur-md"
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-8 bg-[#050507]/96 backdrop-blur-md overscroll-none"
             onClick={closeProject}
           >
             <motion.div
@@ -198,7 +196,7 @@ export default function VideographyPortfolioSection({
               exit={{ opacity: 0, scale: 0.97, y: 12 }}
               transition={{ duration: 0.25 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-[#0b0b0f] border border-[#f4f1ea]/12 rounded-[2px] shadow-2xl"
+              className="w-full max-w-4xl max-h-[92vh] overflow-y-auto overscroll-contain bg-[#0b0b0f] border border-[#f4f1ea]/12 rounded-[2px] shadow-2xl"
             >
               <div className="flex items-center justify-between px-6 py-4 border-b border-[#f4f1ea]/[0.08]">
                 <span className="text-[10px] tracking-[0.2em] uppercase text-[#f4f1ea]/55">

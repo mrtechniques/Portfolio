@@ -68,12 +68,13 @@ export default function PhotographyGallerySection({
   }, []);
 
   const closeCarousel = useCallback((lastPhotoId: string) => {
-    const savedScrollY = lastScrollYRef.current;
     setActivePhotoId(null);
 
+    // Wait for shared scroll-lock cleanup to restore exact scrollY before returning focus
     requestAnimationFrame(() => {
-      window.scrollTo({ top: savedScrollY, behavior: 'auto' });
-      triggerRefMap.current.get(lastPhotoId)?.focus({ preventScroll: true });
+      requestAnimationFrame(() => {
+        triggerRefMap.current.get(lastPhotoId)?.focus({ preventScroll: true });
+      });
     });
   }, []);
 

@@ -501,6 +501,12 @@ body.media-fullscreen-open header {
   transform: translateY(-100%) !important;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  header {
+    transition-duration: 0.01ms !important;
+  }
+}
+
 /* Keep the Sony Alpha camera control panel dark & tactile in light mode too */
 html.light-theme .sony-camera-panel {
   background-color: rgba(10, 10, 14, 0.86) !important;
