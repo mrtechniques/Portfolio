@@ -169,3 +169,105 @@
     display: none !important;
   }
 }
+
+/* =========================================================
+   Light Theme Support (Navbar + Terminal Toggle)
+   ========================================================= */
+html.light-theme {
+  color-scheme: light;
+  --background: #f6f8fb;
+  --foreground: #0f172a;
+  --muted: #475569;
+  --accent-blue: #0284c7;
+  background-color: #f6f8fb;
+  color: #0f172a;
+}
+
+html.light-theme body,
+html.light-theme main,
+html.light-theme section,
+html.light-theme footer {
+  background-color: #f6f8fb !important;
+  color: #0f172a !important;
+}
+
+html.light-theme header {
+  background-color: rgba(246, 248, 251, 0.9) !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+html.light-theme h1,
+html.light-theme h2,
+html.light-theme h3,
+html.light-theme h4 {
+  color: #0f172a !important;
+}
+
+html.light-theme p,
+html.light-theme .text-zinc-300,
+html.light-theme .text-zinc-400,
+html.light-theme .text-zinc-500 {
+  color: #475569 !important;
+}
+
+html.light-theme .text-white,
+html.light-theme .text-zinc-100,
+html.light-theme .text-zinc-200 {
+  color: #0f172a !important;
+}
+
+html.light-theme .text-cyan-300,
+html.light-theme .text-cyan-400 {
+  color: #0369a1 !important;
+}
+
+html.light-theme .glass-panel,
+html.light-theme .bg-zinc-950,
+html.light-theme [class*="bg-zinc-950/"],
+html.light-theme [class*="bg-zinc-900"] {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme .sw-terminal-shell {
+  background-color: #ffffff !important;
+  border-color: rgba(2, 132, 199, 0.35) !important;
+  box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.15) !important;
+}
+
+html.light-theme .sw-terminal-bar {
+  background-color: #eef4fa !important;
+  border-color: rgba(2, 132, 199, 0.2) !important;
+}
+
+html.light-theme .sw-terminal-banner {
+  color: #0369a1 !important;
+  filter: none !important;
+}
+
+html.light-theme .sw-terminal-input {
+  color: #0f172a !important;
+}
+
+html.light-theme .tech-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+}
+
+html.light-theme .tech-crosshair-bg {
+  background-image: radial-gradient(circle, rgba(2, 132, 199, 0.18) 1px, transparent 1px);
+}
+
+html.light-theme [class*="border-white/"],
+html.light-theme [class*="border-zinc-900"],
+html.light-theme [class*="border-zinc-800"] {
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light-theme ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+html.light-theme ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}

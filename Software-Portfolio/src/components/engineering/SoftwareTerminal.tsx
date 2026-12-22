@@ -13,7 +13,10 @@ import {
   FolderGit2,
   Briefcase,
   Mail,
+  Sun,
+  Moon,
 } from 'lucide-react';
+import { useTheme } from '@/context/ThemeContext';
 
 // Pure 7-bit ASCII banner — renders evenly in every monospace font without box-drawing misalignment.
 const ASCII_BANNER = [
@@ -44,6 +47,7 @@ export default function SoftwareTerminal() {
   const [cursorBlink, setCursorBlink] = useState(true);
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [cmdIndex, setCmdIndex] = useState(-1);
+  const { theme, toggleTheme } = useTheme();
 
   const terminalBodyRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -117,8 +121,14 @@ export default function SoftwareTerminal() {
           '  projects    - Key software & AI/ML projects',
           '  roles       - Leadership roles & memberships',
           '  contact     - Direct email and GitHub details',
+          '  theme       - Toggle light / dark mode',
           '  clear       - Clear terminal screen'
         );
+        break;
+
+      case 'theme':
+        toggleTheme();
+        lines.push(`[OK] Switched interface to ${theme === 'dark' ? 'LIGHT' : 'DARK'} mode.`);
         break;
 
       case 'whoami':
@@ -235,13 +245,13 @@ export default function SoftwareTerminal() {
   return (
     <div
       onClick={() => inputRef.current?.focus()}
-      className="relative rounded-2xl overflow-hidden border border-cyan-500/30 bg-[#080d16]/95 backdrop-blur-xl shadow-[0_0_50px_rgba(6,182,212,0.14)] flex flex-col h-[500px] sm:h-[540px] font-mono outline-none focus-within:border-cyan-400/70 transition-colors"
+      className="sw-terminal-shell relative rounded-2xl overflow-hidden border border-cyan-500/30 bg-[#080d16]/95 backdrop-blur-xl shadow-[0_0_50px_rgba(6,182,212,0.14)] flex flex-col h-[500px] sm:h-[540px] font-mono outline-none focus-within:border-cyan-400/70 transition-colors"
     >
       {/* Subtle CRT scanlines */}
       <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.22)_50%)] bg-[length:100%_4px] opacity-35 z-20" />
 
       {/* Title Bar */}
-      <div className="relative z-10 flex items-center justify-between px-4 py-3 border-b border-cyan-500/20 bg-[#060a11]">
+      <div className="sw-terminal-bar relative z-10 flex items-center justify-between px-4 py-3 border-b border-cyan-500/20 bg-[#060a11]">
         <div className="flex items-center gap-2">
           <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block" />
           <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80 inline-block" />
@@ -255,6 +265,19 @@ export default function SoftwareTerminal() {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleTheme();
+            }}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded border border-zinc-700/60 bg-zinc-900 text-[10px] text-zinc-300 hover:text-cyan-300 transition-colors cursor-pointer"
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? <Sun className="w-3 h-3" /> : <Moon className="w-3 h-3" />}
+            <span className="hidden sm:inline">{theme === 'dark' ? 'LIGHT' : 'DARK'}</span>
+          </button>
           <button
             type="button"
             onClick={(e) => {
@@ -285,7 +308,7 @@ export default function SoftwareTerminal() {
       </div>
 
       {/* Quick Profile & Skills Command Bar */}
-      <div className="relative z-10 flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 py-2 border-b border-cyan-500/15 bg-[#05080f]">
+      <div className="sw-terminal-bar relative z-10 flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 py-2 border-b border-cyan-500/15 bg-[#05080f]">
         {QUICK_COMMANDS.map(({ cmd, label, icon: Icon }) => (
           <button
             key={cmd}
@@ -312,7 +335,7 @@ export default function SoftwareTerminal() {
         <div className="pb-3 mb-2 border-b border-cyan-500/20 overflow-x-auto no-scrollbar">
           <pre
             aria-label="MR TECHNIQUES ASCII banner"
-            className="text-[7px] xs:text-[8.5px] sm:text-[10.5px] md:text-[11.5px] leading-[1.18] font-mono font-bold whitespace-pre text-cyan-300 drop-shadow-[0_0_10px_rgba(6,182,212,0.3)]"
+            className="sw-terminal-banner text-[7px] xs:text-[8.5px] sm:text-[10.5px] md:text-[11.5px] leading-[1.18] font-mono font-bold whitespace-pre text-cyan-300 drop-shadow-[0_0_10px_rgba(6,182,212,0.3)]"
           >
             {ASCII_BANNER}
           </pre>
@@ -367,8 +390,8 @@ export default function SoftwareTerminal() {
             value={inputVal}
             onChange={(e) => setInputVal(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="whoami | skills | education | projects | roles | contact"
-            className="flex-1 min-w-0 bg-transparent border-none outline-none text-white font-mono placeholder:text-zinc-600 focus:ring-0 text-xs sm:text-[13px]"
+            placeholder="whoami | skills | education | projects | roles | contact | theme"
+            className="sw-terminal-input flex-1 min-w-0 bg-transparent border-none outline-none text-white font-mono placeholder:text-zinc-600 focus:ring-0 text-xs sm:text-[13px]"
             aria-label="Terminal command input"
           />
           <span
@@ -381,7 +404,7 @@ export default function SoftwareTerminal() {
       </div>
 
       {/* Footer Status Bar */}
-      <div className="relative z-10 flex items-center justify-between px-4 py-2 border-t border-cyan-500/20 bg-[#05090f] text-[10px] sm:text-[11px] text-zinc-400 font-mono">
+      <div className="sw-terminal-bar relative z-10 flex items-center justify-between px-4 py-2 border-t border-cyan-500/20 bg-[#05090f] text-[10px] sm:text-[11px] text-zinc-400 font-mono">
         <span>SHELL: bash // PROFILE_MODE</span>
         <span className="text-emerald-400 flex items-center gap-1">
           <CheckCircle2 className="w-3 h-3" />

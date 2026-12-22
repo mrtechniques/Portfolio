@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cinzel, Cormorant_Garamond, Fira_Code } from "next/font/google";
+import { ThemeProvider } from "@/context/ThemeContext";
 import "./globals.css";
 
 // Closest free Google Font equivalents to luxury display faces like Alison / Fatimi
@@ -59,7 +60,7 @@ export default function RootLayout({
       className={`${cinzel.variable} ${cormorant.variable} ${firaCode.variable}`}
     >
       <body className="min-h-screen bg-[#08080b] text-[#f4f4f7] selection:bg-cyan-500/30 selection:text-white antialiased overflow-x-clip">
-        {children}
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

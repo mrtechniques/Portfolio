@@ -1,182 +1,243 @@
 'use client';
 
-import Image from 'next/image';
+import { useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Code2, ExternalLink, Cpu, Terminal, ArrowUpRight, CheckCircle2, Star } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronUp, FileText, Star } from 'lucide-react';
 import { GithubIcon } from '@/components/common/Icons';
-import { ProjectItem } from '@/types';
+import { CmsProject } from '@/types/cms';
 
 interface SoftwareSectionProps {
-  initialProjects: ProjectItem[];
+  projects: CmsProject[];
+  displayLimit?: number | 'all';
+  moreProjectsLabel?: string;
+  moreProjectsMode?: 'inline' | 'page';
+  showAllOverride?: boolean;
 }
 
-export default function SoftwareSection({ initialProjects }: SoftwareSectionProps) {
-  return (
-    <section id="software" className="relative py-24 bg-[#08080b] border-t border-zinc-900 tech-grid-bg">
-      {/* Cyan ambient background flare */}
-      <div className="absolute top-1/4 left-1/3 w-96 h-96 bg-cyan-600/10 rounded-full blur-[150px] pointer-events-none" />
+export default function SoftwareSection({
+  projects,
+  displayLimit = 3,
+  moreProjectsLabel = 'More Projects',
+  moreProjectsMode = 'inline',
+  showAllOverride = false,
+}: SoftwareSectionProps) {
+  const [expanded, setExpanded] = useState(showAllOverride);
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6">
+  const hasLimit = !expanded && displayLimit !== 'all' && projects.length > displayLimit;
+  const visibleProjects = hasLimit ? projects.slice(0, displayLimit) : projects;
+  const remainingCount = projects.length - visibleProjects.length;
+
+  return (
+    <section
+      id="software"
+      className="relative py-24 bg-[#08080b] border-t border-zinc-900 tech-grid-bg"
+    >
+      <div className="pointer-events-none absolute top-1/4 left-1/3 w-96 h-96 bg-cyan-600/10 rounded-full blur-[150px]" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-16">
           <div>
             <div className="flex items-center gap-2 text-xs font-mono tracking-widest text-cyan-400 uppercase mb-2">
               <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_#38bdf8]" />
-              03 // CODE & INTELLIGENCE
+              05 // CODE &amp; INTELLIGENCE
             </div>
-            <h2 className="font-display font-black text-3xl sm:text-5xl text-white tracking-tight">
+            <h2 className="font-display font-semibold text-3xl sm:text-5xl text-white tracking-wide">
               Software <span className="text-zinc-500">Dossier</span>
             </h2>
-            <p className="mt-2 text-zinc-400 text-sm max-w-xl">
-              Engineered by an AI/ML student at the intersection of computer vision, generative intelligence, and high-performance full-stack web applications.
+            <p className="mt-2 text-zinc-400 text-sm sm:text-base max-w-xl">
+              Selected engineering systems, AI/ML builds, and full-stack applications managed dynamically through the CMS.
             </p>
           </div>
 
           <div className="flex items-center gap-3">
             <span className="px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono">
-              ACTIVE PROTOCOLS: {initialProjects.length}
+              PUBLISHED: {projects.length}
             </span>
           </div>
         </div>
 
-        {/* SIBALDESIGN REFERENCE STYLE: NUMBERED DOSSIER PROJECT CARDS */}
-        <div className="space-y-12">
-          {initialProjects.map((project, index) => {
-            const projectNumber = String(index + 1).padStart(2, '0');
+        {/* Empty State */}
+        {projects.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-white/15 p-12 text-center text-sm text-zinc-400">
+            No published projects yet. Add or publish projects in <code>/admin</code>.
+          </div>
+        ) : (
+          <div className="space-y-12">
+            {visibleProjects.map((project, index) => {
+              const projectNumber = String(index + 1).padStart(2, '0');
+              const cover =
+                project.coverImage ||
+                project.gallery?.[0] ||
+                'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=1200&q=80';
 
-            return (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: '-50px' }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                className="group relative rounded-3xl overflow-hidden glass-panel border border-white/[0.08] hover:border-cyan-500/40 transition-all duration-500 p-6 sm:p-8 lg:p-10 shadow-2xl"
-              >
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                  {/* Left Column: Visual Mockup / Screenshot */}
-                  <div className="lg:col-span-6 relative rounded-2xl overflow-hidden bg-zinc-950 border border-white/[0.08] group-hover:border-cyan-500/30 transition-all aspect-[16/10]">
-                    <Image
-                      src={project.screenshots[0] || 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=800&q=80'}
-                      alt={project.name}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-700 opacity-90 group-hover:opacity-100"
-                    />
+              return (
+                <motion.div
+                  key={project.id}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ duration: 0.5, delay: Math.min(index * 0.06, 0.24) }}
+                  className="group relative rounded-3xl overflow-hidden glass-panel border border-white/[0.08] hover:border-cyan-500/40 transition-all duration-500 p-6 sm:p-8 lg:p-10 shadow-2xl"
+                >
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    {/* Left: Visual Mockup / Cover */}
+                    <div className="lg:col-span-6 relative rounded-2xl overflow-hidden bg-zinc-950 border border-white/[0.08] aspect-[16/10]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={cover}
+                        alt={project.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                      />
 
-                    {/* HUD Status Overlay */}
-                    <div className="absolute top-3 left-3 flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded text-[10px] font-mono tracking-wider bg-black/80 text-cyan-300 border border-cyan-500/40 backdrop-blur-md">
-                        {project.status}
-                      </span>
-                    </div>
-
-                    {/* Quick live indicator */}
-                    {project.liveUrl && (
-                      <div className="absolute bottom-3 right-3 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono backdrop-blur-md">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                        LIVE SYSTEM
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Right Column: Technical Dossier Specs */}
-                  <div className="lg:col-span-6 flex flex-col justify-between space-y-6">
-                    <div className="space-y-3">
-                      {/* Numbered Header & Category */}
-                      <div className="flex items-center justify-between text-xs font-mono">
-                        <span className="text-cyan-400 font-bold tracking-widest">
-                          SYS_{projectNumber} // {project.category.toUpperCase()}
+                      <div className="absolute top-3 left-3 flex items-center gap-2">
+                        <span className="px-2.5 py-0.5 rounded text-[10px] font-mono tracking-wider bg-black/80 text-cyan-300 border border-cyan-500/40 backdrop-blur-md">
+                          {project.status}
                         </span>
-                        {project.updatedYear && (
-                          <span className="text-zinc-500">REV {project.updatedYear}</span>
+                        {project.featured && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono bg-amber-500/20 text-amber-200 border border-amber-400/40 backdrop-blur-md">
+                            <Star className="w-2.5 h-2.5 fill-amber-300" />
+                            FEATURED
+                          </span>
                         )}
                       </div>
 
-                      {/* Project Name */}
-                      <h3 className="font-display font-bold text-2xl sm:text-3xl text-white group-hover:text-cyan-300 transition-colors">
-                        {project.name}
-                      </h3>
-
-                      {/* One-Line Pitch */}
-                      <p className="font-medium text-sm sm:text-base text-zinc-200">
-                        {project.pitch}
-                      </p>
-
-                      {/* Full Technical Description */}
-                      <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                        {project.description}
-                      </p>
+                      {project.liveUrl && (
+                        <div className="absolute bottom-3 right-3 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[10px] font-mono backdrop-blur-md">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                          LIVE
+                        </div>
+                      )}
                     </div>
 
-                    {/* Metrics HUD if available */}
-                    {project.metrics && project.metrics.length > 0 && (
-                      <div className="grid grid-cols-3 gap-2 py-3 px-4 rounded-xl bg-zinc-950/60 border border-white/[0.06] font-mono">
-                        {project.metrics.map((metric, i) => (
-                          <div key={i} className="text-center">
-                            <span className="text-[10px] text-zinc-500 block uppercase">
-                              {metric.label}
-                            </span>
-                            <span className="text-xs sm:text-sm font-bold text-cyan-300">
-                              {metric.value}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Tech Chips */}
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.tags.map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-cyan-950/30 text-cyan-200 border border-cyan-800/40 hover:border-cyan-500/60 transition-colors"
-                        >
-                          #{tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    {/* Action Links: GitHub & Live Demo */}
-                    <div className="pt-2 flex flex-wrap items-center gap-3">
-                      {/* GitHub Link */}
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-4 py-2 rounded-xl text-xs font-mono font-medium tracking-wide bg-zinc-900 hover:bg-zinc-800 text-zinc-200 hover:text-white border border-white/[0.1] transition-all flex items-center gap-2"
-                        >
-                          <GithubIcon className="w-4 h-4" />
-                          <span>View Code</span>
-                          {project.stars !== undefined && project.stars > 0 && (
-                            <span className="flex items-center gap-0.5 text-amber-400 text-[10px]">
-                              <Star className="w-3 h-3 fill-amber-400" />
-                              {project.stars}
+                    {/* Right: Technical Dossier */}
+                    <div className="lg:col-span-6 flex flex-col justify-between space-y-5">
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between text-xs font-mono">
+                          <span className="text-cyan-400 font-bold tracking-widest">
+                            SYS_{projectNumber} {'//'} {project.category.toUpperCase()}
+                          </span>
+                          {(project.updatedYear || project.endDate || project.startDate) && (
+                            <span className="text-zinc-500">
+                              {project.updatedYear || project.endDate || project.startDate}
                             </span>
                           )}
-                        </a>
+                        </div>
+
+                        <h3 className="font-display font-semibold text-2xl sm:text-3xl text-white group-hover:text-cyan-300 transition-colors">
+                          {project.name}
+                        </h3>
+
+                        <p className="font-medium text-sm sm:text-base text-zinc-200">
+                          {project.tagline}
+                        </p>
+
+                        <p className="text-sm text-zinc-400 leading-relaxed">
+                          {project.description}
+                        </p>
+                      </div>
+
+                      {project.metrics && project.metrics.length > 0 && (
+                        <div className="grid grid-cols-3 gap-2 py-3 px-4 rounded-xl bg-zinc-950/60 border border-white/[0.06] font-mono">
+                          {project.metrics.map((metric, i) => (
+                            <div key={i} className="text-center">
+                              <span className="text-[10px] text-zinc-500 block uppercase">
+                                {metric.label}
+                              </span>
+                              <span className="text-xs sm:text-sm font-bold text-cyan-300">
+                                {metric.value}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
                       )}
 
-                      {/* Live Demo Link (ONLY if deployment exists) */}
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-4 py-2 rounded-xl text-xs font-mono font-semibold tracking-wide bg-cyan-500 hover:bg-cyan-400 text-black transition-all flex items-center gap-2 shadow-[0_0_20px_rgba(6,182,212,0.35)]"
-                        >
-                          <span>Live Demo</span>
-                          <ArrowUpRight className="w-4 h-4" />
-                        </a>
-                      )}
+                      <div className="flex flex-wrap gap-1.5">
+                        {project.tags.map((tag) => (
+                          <span
+                            key={tag}
+                            className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-cyan-950/30 text-cyan-200 border border-cyan-800/40"
+                          >
+                            #{tag}
+                          </span>
+                        ))}
+                      </div>
+
+                      <div className="pt-2 flex flex-wrap items-center gap-3">
+                        {project.githubUrl && (
+                          <a
+                            href={project.githubUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-4 py-2 rounded-xl text-xs font-mono font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-white/[0.1] transition-all inline-flex items-center gap-2"
+                          >
+                            <GithubIcon className="w-4 h-4" />
+                            <span>View Code</span>
+                          </a>
+                        )}
+                        {project.docsUrl && (
+                          <a
+                            href={project.docsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-4 py-2 rounded-xl text-xs font-mono font-medium bg-zinc-900 hover:bg-zinc-800 text-zinc-200 border border-white/[0.1] transition-all inline-flex items-center gap-2"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>Docs</span>
+                          </a>
+                        )}
+                        {project.liveUrl && (
+                          <a
+                            href={project.liveUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-cyan-500 hover:bg-cyan-400 text-black transition-all inline-flex items-center gap-2 shadow-[0_0_20px_rgba(6,182,212,0.35)]"
+                          >
+                            <span>Live Demo</span>
+                            <ArrowUpRight className="w-4 h-4" />
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Configurable More Projects Button */}
+        {!showAllOverride && displayLimit !== 'all' && projects.length > displayLimit && (
+          <div className="mt-12 flex justify-center">
+            {moreProjectsMode === 'page' ? (
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-mono text-xs uppercase tracking-widest transition-all"
+              >
+                <span>
+                  {moreProjectsLabel} ({remainingCount})
+                </span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setExpanded((prev) => !prev)}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-mono text-xs uppercase tracking-widest transition-all cursor-pointer"
+              >
+                <span>
+                  {expanded ? 'Show Fewer Projects' : `${moreProjectsLabel} (${remainingCount})`}
+                </span>
+                {expanded ? (
+                  <ChevronUp className="w-4 h-4" />
+                ) : (
+                  <ChevronDown className="w-4 h-4" />
+                )}
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

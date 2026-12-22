@@ -1,13 +1,9 @@
-import { FALLBACK_PROJECTS } from '@/lib/data';
-import { getSkillsData } from '@/lib/skills';
+import { getPublicCms } from '@/lib/cms/store';
 import SoftwarePortfolioClient from '@/components/SoftwarePortfolioClient';
 
+export const dynamic = 'force-dynamic';
+
 export default function Home() {
-  const skillsData = getSkillsData();
-  return (
-    <SoftwarePortfolioClient
-      projects={FALLBACK_PROJECTS}
-      skillsData={skillsData}
-    />
-  );
+  const cms = getPublicCms();
+  return <SoftwarePortfolioClient cms={cms} />;
 }
