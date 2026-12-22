@@ -1,0 +1,541 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --background: #08080b;
+    --foreground: #f4f1ea;
+    --muted: #9b9891;
+    --hairline: rgba(244, 241, 234, 0.12);
+    --surface: rgba(16, 16, 20, 0.72);
+    --accent-ivory: #f4f1ea;
+    --accent-crimson: #d94646;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: dark;
+    background-color: #08080b;
+    color: #f4f1ea;
+    font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  body {
+    background-color: #08080b;
+    color: #f4f1ea;
+    overflow-x: clip;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  ::selection {
+    background-color: rgba(244, 241, 234, 0.22);
+    color: #ffffff;
+  }
+
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #08080b;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3f3f46;
+  }
+}
+
+/* =========================================
+   Premium Editorial Typography System
+   ========================================= */
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
+.font-body,
+.font-sans {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Legacy alias mapped cleanly to sans so no generic monospace leaks into Media UI */
+.font-tech,
+.font-mono {
+  font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* =========================================
+   Deliberate Editorial Button Design System
+   Wrapped in @layer components so Tailwind responsive
+   utilities like hidden / lg:hidden always win.
+   ========================================= */
+@layer components {
+/* 1. Text button with animated hairline underline */
+.btn-editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 241, 234, 0.88);
+  padding-bottom: 0.35rem;
+  transition: color 280ms ease;
+}
+.btn-editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background-color: rgba(244, 241, 234, 0.45);
+  transform-origin: left;
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), background-color 280ms ease;
+}
+.btn-editorial-link:hover {
+  color: #ffffff;
+}
+.btn-editorial-link:hover::after {
+  background-color: #ffffff;
+  transform: scaleX(1.06);
+}
+
+/* 2. Minimal circular icon button */
+.btn-editorial-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 241, 234, 0.18);
+  background-color: rgba(8, 8, 11, 0.45);
+  color: rgba(244, 241, 234, 0.88);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: border-color 260ms ease, background-color 260ms ease, color 260ms ease, transform 260ms ease;
+  cursor: pointer;
+}
+.btn-editorial-icon:hover {
+  border-color: rgba(244, 241, 234, 0.55);
+  background-color: rgba(244, 241, 234, 0.12);
+  color: #ffffff;
+}
+.btn-editorial-icon:active {
+  transform: scale(0.95);
+}
+
+/* 3. Refined outline button */
+.btn-editorial-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.72rem 1.45rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 241, 234, 0.24);
+  background-color: transparent;
+  color: #f4f1ea;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: border-color 260ms ease, background-color 260ms ease, color 260ms ease;
+  cursor: pointer;
+}
+.btn-editorial-outline:hover {
+  border-color: #f4f1ea;
+  background-color: rgba(244, 241, 234, 0.08);
+  color: #ffffff;
+}
+
+/* 4. Primary filled button (warm ivory luxury contrast) */
+.btn-editorial-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.78rem 1.65rem;
+  border-radius: 2px;
+  border: 1px solid #f4f1ea;
+  background-color: #f4f1ea;
+  color: #08080b;
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: background-color 260ms ease, border-color 260ms ease, transform 220ms ease;
+  cursor: pointer;
+}
+.btn-editorial-primary:hover {
+  background-color: #ffffff;
+  border-color: #ffffff;
+}
+.btn-editorial-primary:active {
+  transform: scale(0.98);
+}
+
+/* 5. Subtle translucent glass button */
+.btn-editorial-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background-color: rgba(12, 12, 16, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: rgba(244, 241, 234, 0.92);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transition: border-color 260ms ease, background-color 260ms ease, color 260ms ease;
+  cursor: pointer;
+}
+.btn-editorial-glass:hover {
+  border-color: rgba(255, 255, 255, 0.42);
+  background-color: rgba(24, 24, 30, 0.78);
+  color: #ffffff;
+}
+}
+
+/* Film Grain Texture */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 999;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+}
+
+/* Transparent crossed-tools logo: white on dark, black on light, zero background box */
+.brand-logo-mark {
+  filter: brightness(0) invert(1);
+  transition: filter 250ms ease, opacity 250ms ease;
+}
+
+html.light-theme .brand-logo-mark {
+  filter: none;
+}
+
+/* Hero portrait overlay adapts cleanly between dark and light themes */
+.hero-bg-overlay {
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 8, 11, 0.72) 0%,
+    rgba(8, 8, 11, 0.48) 50%,
+    rgba(8, 8, 11, 0.94) 100%
+  );
+}
+
+html.light-theme .hero-bg-overlay {
+  background: linear-gradient(
+    to bottom,
+    rgba(250, 249, 246, 0.36) 0%,
+    rgba(250, 249, 246, 0.2) 48%,
+    rgba(250, 249, 246, 0.88) 100%
+  );
+}
+
+html.light-theme .hero-bg-content h1,
+html.light-theme .hero-bg-content p {
+  text-shadow: 0 1px 18px rgba(255, 255, 255, 0.65);
+}
+
+/* Subtle editorial surfaces */
+.glass-panel {
+  background: rgba(16, 16, 20, 0.62);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(244, 241, 234, 0.08);
+}
+
+/* Hide scrollbar for clean carousels / tabs */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media (pointer: coarse) {
+  .custom-cursor-element {
+    display: none !important;
+  }
+}
+
+/* =========================================
+   Site-Wide Light Theme Support
+   Triggered when ThemeContext applies html.light-theme
+   ========================================= */
+html.light-theme {
+  color-scheme: light;
+  --background: #faf9f6;
+  --foreground: #121215;
+  --muted: #52525b;
+  --hairline: rgba(18, 18, 21, 0.12);
+  --surface: rgba(255, 255, 255, 0.85);
+  --accent-ivory: #121215;
+  background-color: #faf9f6;
+  color: #121215;
+}
+
+html.light-theme body,
+html.light-theme main,
+html.light-theme section,
+html.light-theme footer {
+  background-color: #faf9f6 !important;
+  color: #121215 !important;
+}
+
+html.light-theme header {
+  background-color: rgba(250, 249, 246, 0.88) !important;
+  border-color: rgba(18, 18, 21, 0.1) !important;
+}
+
+html.light-theme h1,
+html.light-theme h2,
+html.light-theme h3,
+html.light-theme h4,
+html.light-theme header a,
+html.light-theme nav a {
+  color: #121215 !important;
+}
+
+html.light-theme p,
+html.light-theme label,
+html.light-theme figcaption {
+  color: rgba(18, 18, 21, 0.72) !important;
+}
+
+html.light-theme [class*="border-[#f4f1ea]"],
+html.light-theme [class*="border-white"] {
+  border-color: rgba(18, 18, 21, 0.12) !important;
+}
+
+html.light-theme .glass-panel {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border-color: rgba(18, 18, 21, 0.1) !important;
+}
+
+html.light-theme .btn-editorial-primary {
+  background-color: #121215;
+  border-color: #121215;
+  color: #faf9f6;
+}
+html.light-theme .btn-editorial-primary:hover {
+  background-color: #27272a;
+  border-color: #27272a;
+}
+
+html.light-theme .btn-editorial-outline {
+  border-color: rgba(18, 18, 21, 0.28);
+  color: #121215;
+}
+html.light-theme .btn-editorial-outline:hover {
+  border-color: #121215;
+  background-color: rgba(18, 18, 21, 0.06);
+}
+
+html.light-theme .btn-editorial-link {
+  color: rgba(18, 18, 21, 0.85);
+}
+html.light-theme .btn-editorial-link::after {
+  background-color: rgba(18, 18, 21, 0.45);
+}
+html.light-theme .btn-editorial-link:hover {
+  color: #000000;
+}
+html.light-theme .btn-editorial-link:hover::after {
+  background-color: #000000;
+}
+
+html.light-theme .btn-editorial-icon {
+  border-color: rgba(18, 18, 21, 0.2);
+  background-color: rgba(255, 255, 255, 0.75);
+  color: #121215;
+}
+html.light-theme .btn-editorial-icon:hover {
+  border-color: #121215;
+  background-color: rgba(18, 18, 21, 0.08);
+}
+
+html.light-theme input,
+html.light-theme textarea,
+html.light-theme select {
+  background-color: rgba(255, 255, 255, 0.9) !important;
+  color: #121215 !important;
+  border-color: rgba(18, 18, 21, 0.16) !important;
+}
+
+html.light-theme select option {
+  background-color: #ffffff !important;
+  color: #121215 !important;
+}
+
+html.light-theme ::-webkit-scrollbar-track {
+  background: #faf9f6;
+}
+html.light-theme ::-webkit-scrollbar-thumb {
+  background: #c8c5be;
+}
+html.light-theme ::-webkit-scrollbar-thumb:hover {
+  background: #9f9c95;
+}
+
+html.light-theme .film-grain {
+  opacity: 0.018;
+}
+
+/* Ensure every text/surface token inside public sections stays legible in light mode */
+html.light-theme [class*="bg-zinc-950"],
+html.light-theme [class*="bg-zinc-900"] {
+  background-color: #f1efe9 !important;
+}
+
+html.light-theme [class*="bg-[#08080b]"],
+html.light-theme [class*="bg-[#050507]"] {
+  background-color: #faf9f6 !important;
+}
+
+html.light-theme [class*="bg-[#0b0b0f]"],
+html.light-theme [class*="bg-[#0c0c10]"],
+html.light-theme [class*="bg-[#0e0e12]"] {
+  background-color: #ffffff !important;
+}
+
+html.light-theme [class*="text-[#f4f1ea]"],
+html.light-theme .text-white,
+html.light-theme .text-zinc-100,
+html.light-theme .text-zinc-200 {
+  color: #121215 !important;
+}
+
+html.light-theme .text-zinc-300,
+html.light-theme .text-zinc-400 {
+  color: #3f3f46 !important;
+}
+
+html.light-theme .text-zinc-500 {
+  color: #52525b !important;
+}
+
+/* Keep overlay captions on darkened image hovers white and readable */
+html.light-theme .photo-hover-overlay,
+html.light-theme .photo-hover-overlay * {
+  color: #f4f1ea !important;
+}
+
+/* Keep dark-filled primary button text light */
+html.light-theme .btn-editorial-primary,
+html.light-theme .btn-editorial-primary * {
+  color: #faf9f6 !important;
+}
+
+html.light-theme .btn-editorial-glass {
+  background-color: rgba(255, 255, 255, 0.82);
+  border-color: rgba(18, 18, 21, 0.18);
+  color: #121215 !important;
+}
+html.light-theme .btn-editorial-glass:hover {
+  background-color: #ffffff;
+  border-color: #121215;
+}
+
+/* Keep active featured toggle & category underlines crisp in light mode */
+html.light-theme [aria-pressed="true"] {
+  background-color: #121215 !important;
+  color: #faf9f6 !important;
+  border-color: #121215 !important;
+}
+html.light-theme [aria-pressed="true"] * {
+  color: #faf9f6 !important;
+  fill: #faf9f6 !important;
+}
+
+html.light-theme [role="tab"] span[class*="bg-[#f4f1ea]"] {
+  background-color: #121215 !important;
+}
+
+html.light-theme [class*="border-zinc-900"],
+html.light-theme [class*="border-zinc-800"] {
+  border-color: rgba(18, 18, 21, 0.14) !important;
+}
+
+/* Keep fullscreen dialog modal dark & distraction-free even in light mode */
+html.light-theme [role="dialog"] {
+  background-color: rgba(5, 5, 7, 0.98) !important;
+  color: #f4f1ea !important;
+}
+
+/* Hide top navigation bar whenever a fullscreen image or video modal is open */
+body.media-fullscreen-open header {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transform: translateY(-100%) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  header {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Keep the Sony Alpha camera control panel dark & tactile in light mode too */
+html.light-theme .sony-camera-panel {
+  background-color: rgba(10, 10, 14, 0.86) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #f4f1ea !important;
+}
+html.light-theme .sony-camera-panel p,
+html.light-theme .sony-camera-panel span,
+html.light-theme .sony-camera-panel div,
+html.light-theme .sony-camera-panel button {
+  color: inherit;
+  text-shadow: none !important;
+}
+html.light-theme .sony-camera-panel .text-zinc-200,
+html.light-theme .sony-camera-panel .text-white {
+  color: #f4f1ea !important;
+}
+html.light-theme .sony-camera-panel .text-zinc-300,
+html.light-theme .sony-camera-panel .text-zinc-400 {
+  color: #b4b4bd !important;
+}
+html.light-theme [role="dialog"] h3,
+html.light-theme [role="dialog"] p,
+html.light-theme [role="dialog"] span,
+html.light-theme [role="dialog"] button {
+  color: #f4f1ea !important;
+}
+html.light-theme [role="dialog"] .btn-editorial-icon,
+html.light-theme [role="dialog"] .btn-editorial-glass {
+  background-color: rgba(12, 12, 16, 0.65) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
