@@ -1,0 +1,889 @@
+{
+  "version": 1,
+  "photoCategories": [
+    {
+      "id": "cat-all",
+      "slug": "All",
+      "label": "All",
+      "sortOrder": 0,
+      "enabled": true
+    },
+    {
+      "id": "cat-weddings",
+      "slug": "Weddings",
+      "label": "Weddings",
+      "sortOrder": 1,
+      "enabled": true
+    },
+    {
+      "id": "cat-automotive",
+      "slug": "Automotive",
+      "label": "Automotive",
+      "sortOrder": 2,
+      "enabled": true
+    },
+    {
+      "id": "cat-events",
+      "slug": "Events",
+      "label": "Events",
+      "sortOrder": 3,
+      "enabled": true
+    },
+    {
+      "id": "cat-portraits",
+      "slug": "Portraits",
+      "label": "Portraits",
+      "sortOrder": 4,
+      "enabled": true
+    },
+    {
+      "id": "cat-editorial",
+      "slug": "Editorial",
+      "label": "Editorial",
+      "sortOrder": 5,
+      "enabled": true
+    }
+  ],
+  "videoCategories": [
+    {
+      "id": "vcat-all",
+      "slug": "All",
+      "label": "All",
+      "sortOrder": 0,
+      "enabled": true
+    },
+    {
+      "id": "vcat-weddings",
+      "slug": "Weddings",
+      "label": "Weddings",
+      "sortOrder": 1,
+      "enabled": true
+    },
+    {
+      "id": "vcat-automotive",
+      "slug": "Automotive",
+      "label": "Automotive",
+      "sortOrder": 2,
+      "enabled": true
+    },
+    {
+      "id": "vcat-events",
+      "slug": "Events",
+      "label": "Events",
+      "sortOrder": 3,
+      "enabled": true
+    },
+    {
+      "id": "vcat-edits",
+      "slug": "Edits",
+      "label": "Edits",
+      "sortOrder": 4,
+      "enabled": true
+    }
+  ],
+  "events": [
+    {
+      "id": "evt-heritage-wedding",
+      "title": "Heritage Palace Wedding",
+      "slug": "evt-heritage-wedding",
+      "description": "Curated media collection for Heritage Palace Wedding.",
+      "date": "2025",
+      "location": "Sample Palace Venue",
+      "coverUrl": "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85",
+      "status": "published",
+      "collections": [
+        {
+          "id": "evt-heritage-wedding-highlights",
+          "name": "Highlights",
+          "sortOrder": 1
+        }
+      ],
+      "sortOrder": 1,
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "evt-night-drive",
+      "title": "Night Drive Series",
+      "slug": "evt-night-drive",
+      "description": "Curated media collection for Night Drive Series.",
+      "date": "2025",
+      "location": "Sample City District",
+      "coverUrl": "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1600&q=85",
+      "status": "published",
+      "collections": [
+        {
+          "id": "evt-night-drive-highlights",
+          "name": "Highlights",
+          "sortOrder": 1
+        }
+      ],
+      "sortOrder": 2,
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "evt-summer-arena",
+      "title": "Summer Arena Live",
+      "slug": "evt-summer-arena",
+      "description": "Curated media collection for Summer Arena Live.",
+      "date": "2024",
+      "location": "Sample Arena",
+      "coverUrl": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85",
+      "status": "published",
+      "collections": [
+        {
+          "id": "evt-summer-arena-highlights",
+          "name": "Highlights",
+          "sortOrder": 1
+        }
+      ],
+      "sortOrder": 3,
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    }
+  ],
+  "photos": [
+    {
+      "id": "sample-ph-1",
+      "provider": "local",
+      "status": "published",
+      "sortOrder": 1,
+      "isFeatured": true,
+      "isSampleData": true,
+      "title": "Golden Hour Vows",
+      "category": "Weddings",
+      "eventId": "evt-heritage-wedding",
+      "eventName": "Heritage Palace Wedding",
+      "url": "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85",
+      "alt": "Wedding ceremony photograph captured during golden hour",
+      "caption": "Natural rim lighting during the late-afternoon ceremony.",
+      "description": "A horizontal ceremonial frame capturing warm golden light across the venue before sunset. Placeholder sample asset replaceable via the future admin library.",
+      "width": 1600,
+      "height": 1067,
+      "location": "Sample Palace Venue",
+      "year": "2025",
+      "camera": "Sony FX3",
+      "lens": "50mm f/1.2 GM",
+      "aperture": "f/1.4",
+      "shutterSpeed": "1/1000s",
+      "iso": "ISO 160",
+      "tags": [
+        "Wedding",
+        "Golden Hour"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-ph-2",
+      "provider": "local",
+      "status": "published",
+      "sortOrder": 2,
+      "isFeatured": true,
+      "isSampleData": true,
+      "title": "Quiet Portrait Before Dusk",
+      "category": "Weddings",
+      "eventId": "evt-heritage-wedding",
+      "eventName": "Heritage Palace Wedding",
+      "url": "https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1200&q=85",
+      "alt": "Vertical wedding portrait in natural light",
+      "caption": "Tall portrait framing preserving natural vertical rhythm.",
+      "description": "Intimate vertical frame from the same wedding collection, demonstrating grouped event filtering and mixed aspect ratio masonry.",
+      "width": 1200,
+      "height": 1600,
+      "location": "Sample Palace Venue",
+      "year": "2025",
+      "camera": "Sony A7IV",
+      "lens": "85mm f/1.4 GM",
+      "aperture": "f/1.8",
+      "shutterSpeed": "1/2000s",
+      "iso": "ISO 100",
+      "tags": [
+        "Wedding",
+        "Portrait"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-ph-3",
+      "provider": "local",
+      "status": "published",
+      "sortOrder": 3,
+      "isFeatured": true,
+      "isSampleData": true,
+      "title": "Rain & Streetlight Study",
+      "category": "Automotive",
+      "eventId": "evt-night-drive",
+      "eventName": "Night Drive Series",
+      "url": "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=1600&q=85",
+      "alt": "Sports car photographed at night on wet asphalt",
+      "caption": "Wet tarmac reflections under ambient city light.",
+      "description": "Editorial automotive study emphasizing contrast, wet road reflections, and low-light shadow detail.",
+      "width": 1600,
+      "height": 1000,
+      "location": "Sample City District",
+      "year": "2025",
+      "camera": "Sony A7IV",
+      "lens": "24-70mm f/2.8 GM II",
+      "aperture": "f/2.8",
+      "shutterSpeed": "1/160s",
+      "iso": "ISO 800",
+      "tags": [
+        "Automotive",
+        "Night"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-ph-4",
+      "provider": "local",
+      "status": "published",
+      "sortOrder": 4,
+      "isFeatured": true,
+      "isSampleData": true,
+      "title": "Directional Studio Study",
+      "category": "Portraits",
+      "url": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1200&q=85",
+      "alt": "Editorial studio portrait with directional lighting",
+      "caption": "Sculpted soft-key portrait in a minimalist setting.",
+      "description": "Tall 3:4 portrait emphasizing tonal range, subtle shadow falloff, and distraction-free composition.",
+      "width": 1200,
+      "height": 1680,
+      "location": "Sample Studio",
+      "year": "2024",
+      "camera": "Sony A7IV",
+      "lens": "85mm f/1.4 GM",
+      "aperture": "f/1.4",
+      "shutterSpeed": "1/500s",
+      "iso": "ISO 100",
+      "tags": [
+        "Portrait",
+        "Editorial"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-ph-5",
+      "provider": "local",
+      "status": "published",
+      "sortOrder": 5,
+      "isSampleData": true,
+      "title": "Stage Haze & Crowd Silhouette",
+      "category": "Events",
+      "eventId": "evt-summer-arena",
+      "eventName": "Summer Arena Live",
+      "url": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=85",
+      "alt": "Wide concert event photograph with stage lighting",
+      "caption": "Wide atmospheric capture from the main stage floor.",
+      "description": "Part of the Summer Arena Live event series, demonstrating wide framing paired alongside taller editorial frames.",
+      "width": 1600,
+      "height": 900,
+      "location": "Sample Arena",
+      "year": "2024",
+      "camera": "Sony FX3",
+      "lens": "16-35mm f/2.8 GM",
+      "aperture": "f/2.8",
+      "shutterSpeed": "1/320s",
+      "iso": "ISO 2500",
+      "tags": [
+        "Events",
+        "Stage"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-ph-6",
+      "provider": "local",
+      "status": "published",
+      "sortOrder": 6,
+      "isSampleData": true,
+      "title": "Motion Tracking on Open Road",
+      "category": "Automotive",
+      "eventId": "evt-night-drive",
+      "eventName": "Night Drive Series",
+      "url": "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=85",
+      "alt": "Rolling motion shot of a coupe on highway",
+      "caption": "Slow shutter tracking frame capturing speed and stillness.",
+      "description": "Second frame in the Night Drive Series, showcasing crisp subject lock with smooth motion blur.",
+      "width": 1400,
+      "height": 933,
+      "location": "Sample Highway",
+      "year": "2025",
+      "camera": "Sony FX3",
+      "lens": "35mm f/1.4 GM",
+      "aperture": "f/4.0",
+      "shutterSpeed": "1/40s",
+      "iso": "ISO 100",
+      "tags": [
+        "Automotive",
+        "Motion"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-ph-7",
+      "provider": "local",
+      "status": "published",
+      "sortOrder": 7,
+      "isFeatured": true,
+      "isSampleData": true,
+      "title": "Linen & Afternoon Light",
+      "category": "Editorial",
+      "url": "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&q=85",
+      "alt": "Fashion editorial photograph in soft daylight",
+      "caption": "Textured styling photographed in quiet natural light.",
+      "description": "Vertical editorial frame designed to feel at home in a print monograph or exhibition sequence.",
+      "width": 1200,
+      "height": 1550,
+      "location": "Sample Location",
+      "year": "2023",
+      "camera": "Sony A7IV",
+      "lens": "50mm f/1.2 GM",
+      "aperture": "f/1.8",
+      "shutterSpeed": "1/1600s",
+      "iso": "ISO 125",
+      "tags": [
+        "Editorial",
+        "Daylight"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-ph-8",
+      "provider": "local",
+      "status": "published",
+      "sortOrder": 8,
+      "isSampleData": true,
+      "title": "Celebration in Motion",
+      "category": "Weddings",
+      "eventId": "evt-heritage-wedding",
+      "eventName": "Heritage Palace Wedding",
+      "url": "https://images.unsplash.com/photo-1606800052052-a08af7148866?auto=format&fit=crop&w=1200&q=85",
+      "alt": "Square candid wedding celebration photograph",
+      "caption": "Candid joy captured mid-moment in a square crop.",
+      "description": "Third photograph in the Heritage Palace Wedding collection, giving the masonry grid organic visual variation.",
+      "width": 1200,
+      "height": 1200,
+      "location": "Sample Palace Venue",
+      "year": "2025",
+      "camera": "Sony A7IV",
+      "lens": "35mm f/1.4 GM",
+      "aperture": "f/2.0",
+      "shutterSpeed": "1/1250s",
+      "iso": "ISO 320",
+      "tags": [
+        "Wedding",
+        "Candid"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-ph-9",
+      "provider": "local",
+      "status": "published",
+      "sortOrder": 9,
+      "isSampleData": true,
+      "title": "Carbon Form & Detail",
+      "category": "Automotive",
+      "eventId": "evt-night-drive",
+      "eventName": "Night Drive Series",
+      "url": "https://images.unsplash.com/photo-1542282088-72c9c27ed0cd?auto=format&fit=crop&w=1400&q=85",
+      "alt": "Macro automotive detail photograph",
+      "caption": "Close study of surface geometry and reflections.",
+      "description": "Detail frame completing the Night Drive Series, contrasting wide motion shots with intimate texture.",
+      "width": 1400,
+      "height": 1050,
+      "location": "Sample Circuit",
+      "year": "2024",
+      "camera": "Sony A7IV",
+      "lens": "90mm f/2.8 Macro",
+      "aperture": "f/2.8",
+      "shutterSpeed": "1/800s",
+      "iso": "ISO 200",
+      "tags": [
+        "Automotive",
+        "Detail"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-ph-10",
+      "provider": "local",
+      "status": "published",
+      "sortOrder": 10,
+      "isSampleData": true,
+      "title": "Encore Under Spotlights",
+      "category": "Events",
+      "eventId": "evt-summer-arena",
+      "eventName": "Summer Arena Live",
+      "url": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1400&q=85",
+      "alt": "Event lighting beams cutting through dark arena",
+      "caption": "Final set lighting beams across the crowd.",
+      "description": "Second frame in the Summer Arena Live series, balancing stark silhouettes with warm overhead wash.",
+      "width": 1400,
+      "height": 980,
+      "location": "Sample Arena",
+      "year": "2024",
+      "camera": "Sony FX3",
+      "lens": "70-200mm f/2.8 GM II",
+      "aperture": "f/2.8",
+      "shutterSpeed": "1/400s",
+      "iso": "ISO 2000",
+      "tags": [
+        "Events",
+        "Lighting"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-ph-11",
+      "provider": "local",
+      "status": "published",
+      "sortOrder": 11,
+      "isSampleData": true,
+      "title": "Minimal Monochrome Study",
+      "category": "Portraits",
+      "url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1200&q=85",
+      "alt": "Natural light vertical portrait photograph",
+      "caption": "Unstaged portrait balancing calm posture and soft grain.",
+      "description": "Classic vertical 4:5 portrait frame for timeless editorial presentation.",
+      "width": 1200,
+      "height": 1500,
+      "location": "Sample Studio",
+      "year": "2023",
+      "camera": "Sony A7IV",
+      "lens": "50mm f/1.2 GM",
+      "aperture": "f/2.0",
+      "shutterSpeed": "1/640s",
+      "iso": "ISO 200",
+      "tags": [
+        "Portrait",
+        "Natural Light"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    }
+  ],
+  "videos": [
+    {
+      "id": "sample-vid-1",
+      "provider": "instagram",
+      "status": "published",
+      "sortOrder": 1,
+      "isFeatured": true,
+      "isSampleData": true,
+      "title": "Wedding Film Teaser (Sample)",
+      "category": "Weddings",
+      "description": "Sample 16:9 video project slot. Supports native hosted video, YouTube, Vimeo, or official Instagram embed playback without blocking initial page load.",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=85",
+      "aspectRatio": "16:9",
+      "playbackType": "external-link",
+      "externalUrl": "https://instagram.com/mr_techniques",
+      "duration": "02:30",
+      "year": "Sample",
+      "location": "Sample Location",
+      "clientLabel": "Editable Client Field",
+      "role": "Director / Editor / Colorist",
+      "equipment": [
+        "Cinema Camera",
+        "Gimbal Rig",
+        "DaVinci Resolve"
+      ],
+      "tags": [
+        "Wedding",
+        "Cinema",
+        "Color Grading"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-vid-2",
+      "provider": "instagram",
+      "status": "published",
+      "sortOrder": 2,
+      "isSampleData": true,
+      "title": "Automotive Vertical Reel (Sample)",
+      "category": "Automotive",
+      "description": "Sample 9:16 vertical reel layout demonstrating mixed aspect ratio video cards designed for Reels, Shorts, and mobile-first deliverables.",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=900&q=85",
+      "aspectRatio": "9:16",
+      "playbackType": "external-link",
+      "externalUrl": "https://instagram.com/mr_techniques",
+      "duration": "00:55",
+      "year": "Sample",
+      "location": "Sample Track",
+      "clientLabel": "Editable Client Field",
+      "role": "Cinematography / Sound Design",
+      "equipment": [
+        "Tracking Rig",
+        "24-70mm GM"
+      ],
+      "tags": [
+        "Automotive",
+        "Vertical",
+        "Reel"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-vid-3",
+      "provider": "external-url",
+      "status": "published",
+      "sortOrder": 3,
+      "isSampleData": true,
+      "title": "Live Event Aftermovie (Sample)",
+      "category": "Events",
+      "description": "Sample wide-format event recap card with click-to-open details drawer, technical metadata, and lazy playback initialization.",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=85",
+      "aspectRatio": "16:9",
+      "playbackType": "external-link",
+      "externalUrl": "https://instagram.com/mr_techniques",
+      "duration": "01:20",
+      "year": "Sample",
+      "location": "Sample Venue",
+      "clientLabel": "Editable Client Field",
+      "role": "Camera Op / Edit",
+      "equipment": [
+        "16-35mm GM",
+        "Audio Recorder"
+      ],
+      "tags": [
+        "Events",
+        "Aftermovie",
+        "Rhythm Edit"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "sample-vid-4",
+      "provider": "external-url",
+      "status": "published",
+      "sortOrder": 4,
+      "isSampleData": true,
+      "title": "Visual Rhythm Re-Edit (Sample)",
+      "category": "Edits",
+      "description": "Sample 4:3 creative edit slot built to showcase experimental pacing, transitions, and sound-synced montage work.",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=1200&q=85",
+      "aspectRatio": "4:3",
+      "playbackType": "external-link",
+      "externalUrl": "https://instagram.com/mr_techniques",
+      "duration": "00:40",
+      "year": "Sample",
+      "location": "Studio Edit Suite",
+      "clientLabel": "Personal Study",
+      "role": "Edit / VFX / Color",
+      "equipment": [
+        "DaVinci Resolve",
+        "After Effects"
+      ],
+      "tags": [
+        "Edit",
+        "Sound Design",
+        "Montage"
+      ],
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    }
+  ],
+  "reels": [
+    {
+      "id": "ig-sample-1",
+      "provider": "instagram",
+      "status": "published",
+      "sortOrder": 1,
+      "isSampleData": true,
+      "title": "Sample Reel Preview",
+      "caption": "Editable caption slot linked to your official Instagram profile.",
+      "postUrl": "https://instagram.com/mr_techniques",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=900&q=80",
+      "mediaType": "reel",
+      "aspectRatio": "4:5",
+      "isFeatured": true,
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "ig-sample-2",
+      "provider": "instagram",
+      "status": "published",
+      "sortOrder": 2,
+      "isSampleData": true,
+      "title": "Sample Stills Carousel",
+      "caption": "Replace post ID and thumbnail via the upcoming admin dashboard.",
+      "postUrl": "https://instagram.com/mr_techniques",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80",
+      "mediaType": "carousel",
+      "aspectRatio": "4:5",
+      "isFeatured": false,
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "ig-sample-3",
+      "provider": "instagram",
+      "status": "published",
+      "sortOrder": 3,
+      "isSampleData": true,
+      "title": "Sample Portrait Post",
+      "caption": "Ready for official oEmbed / Graph API synchronization later.",
+      "postUrl": "https://instagram.com/mr_techniques",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=80",
+      "mediaType": "image",
+      "aspectRatio": "4:5",
+      "isFeatured": false,
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    },
+    {
+      "id": "ig-sample-4",
+      "provider": "instagram",
+      "status": "published",
+      "sortOrder": 4,
+      "isSampleData": true,
+      "title": "Sample Event Highlight",
+      "caption": "Zero client-side scraping — opens directly on Instagram.",
+      "postUrl": "https://instagram.com/mr_techniques",
+      "thumbnailUrl": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80",
+      "mediaType": "reel",
+      "aspectRatio": "4:5",
+      "isFeatured": false,
+      "createdAt": "2026-12-21T10:36:04.172Z",
+      "updatedAt": "2026-12-21T10:36:04.172Z"
+    }
+  ],
+  "siteContent": {
+    "brandName": "MR TECHNIQUES",
+    "brandSubtitle": "MEDIA PORTFOLIO",
+    "heroTitle": "MR TECHNIQUES",
+    "heroSubtitle": "Still frames and moving images, composed with quiet precision.",
+    "heroBgUrl": "/brand/hero-bg.jpg",
+    "logoUrl": "/brand/logo.png",
+    "about": {
+      "eyebrow": "04 // ABOUT & APPROACH",
+      "heading": "About",
+      "headingMuted": "MR TECHNIQUES",
+      "portraitUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=1200&q=85",
+      "portraitAlt": "Editable portrait placeholder for MR TECHNIQUES",
+      "quote": "[Editable tagline or creative statement — configure from the shared admin dashboard.]",
+      "name": "MR TECHNIQUES",
+      "roleLabel": "PHOTOGRAPHY & VIDEOGRAPHY",
+      "isPlaceholderCopy": true,
+      "personalIntro": "[Placeholder: Add your personal introduction here — who you are, where you are based, and what draws you to visual storytelling.]",
+      "photographyExperience": "[Placeholder: Describe your photography focus areas, preferred genres, and the types of sessions you take on.]",
+      "videographyExperience": "[Placeholder: Describe your videography workflow, from pre-production and on-location capture to final delivery.]",
+      "creativeApproach": "[Placeholder: Outline your visual philosophy, lighting style, pacing, and collaboration process with clients.]",
+      "skillGroups": [
+        {
+          "id": "sk-editing",
+          "title": "Editing & Post-Production",
+          "items": [
+            "[Editable Skill]",
+            "Color Grading",
+            "Sound Design",
+            "Narrative Pacing",
+            "Multi-Cam Sync"
+          ]
+        },
+        {
+          "id": "sk-creative",
+          "title": "Creative Direction",
+          "items": [
+            "Visual Planning",
+            "Lighting Design",
+            "Shot Listing",
+            "Aspect-Ratio Mastering",
+            "Storyboarding"
+          ]
+        }
+      ],
+      "equipmentGroups": [
+        {
+          "id": "eq-cameras",
+          "category": "Camera Systems",
+          "description": "Editable gear list slot — replace with your exact camera bodies and rigs.",
+          "items": [
+            {
+              "name": "[Primary Cinema Body]",
+              "details": "Editable specification placeholder",
+              "badge": "A-Cam"
+            },
+            {
+              "name": "[Primary Stills Body]",
+              "details": "Editable specification placeholder",
+              "badge": "Stills / B-Cam"
+            }
+          ]
+        },
+        {
+          "id": "eq-optics",
+          "category": "Lenses & Optics",
+          "description": "Editable prime and zoom lens lineup.",
+          "items": [
+            {
+              "name": "[Prime Lens Slot]",
+              "details": "Editable focal length & aperture",
+              "badge": "Prime"
+            },
+            {
+              "name": "[Zoom Lens Slot]",
+              "details": "Editable focal length & aperture",
+              "badge": "Versatile"
+            }
+          ]
+        },
+        {
+          "id": "eq-support",
+          "category": "Audio, Light & Motion",
+          "description": "Editable stabilization, lighting, and sound kit.",
+          "items": [
+            {
+              "name": "[Stabilizer / Gimbal Slot]",
+              "details": "Editable model & setup notes",
+              "badge": "Motion"
+            },
+            {
+              "name": "[Audio & Lighting Slot]",
+              "details": "Editable wireless mic & key light kit",
+              "badge": "Support"
+            }
+          ]
+        }
+      ]
+    },
+    "contact": {
+      "eyebrow": "06 // ENQUIRIES",
+      "heading": "Start a",
+      "headingAccent": "Conversation",
+      "description": "Use the form below to prepare your project brief. Direct backend submission will activate once the shared API endpoint is connected in a future phase.",
+      "email": "techniquesmr@gmail.com",
+      "whatsappNumber": "+919567272816",
+      "instagramHandle": "mr_techniques",
+      "locationLabel": "[Location — configurable]",
+      "availabilityLabel": "OPEN FOR ENQUIRIES",
+      "categories": [
+        {
+          "id": "enq-photo",
+          "label": "Photography Session",
+          "value": "photography"
+        },
+        {
+          "id": "enq-video",
+          "label": "Videography / Film Project",
+          "value": "videography"
+        },
+        {
+          "id": "enq-wedding",
+          "label": "Wedding Coverage",
+          "value": "wedding"
+        },
+        {
+          "id": "enq-event",
+          "label": "Event Coverage",
+          "value": "event"
+        },
+        {
+          "id": "enq-auto",
+          "label": "Automotive Shoot",
+          "value": "automotive"
+        },
+        {
+          "id": "enq-edit",
+          "label": "Editing / Color Grading",
+          "value": "editing"
+        },
+        {
+          "id": "enq-general",
+          "label": "General Enquiry",
+          "value": "general"
+        }
+      ],
+      "formEndpointUrl": null
+    },
+    "socialLinks": [
+      {
+        "id": "soc-ig",
+        "platform": "instagram",
+        "label": "Instagram",
+        "handle": "@mr_techniques",
+        "url": "https://instagram.com/mr_techniques",
+        "enabled": true,
+        "sortOrder": 1
+      },
+      {
+        "id": "soc-email",
+        "platform": "email",
+        "label": "Email",
+        "handle": "techniquesmr@gmail.com",
+        "url": "mailto:techniquesmr@gmail.com",
+        "enabled": true,
+        "sortOrder": 2
+      }
+    ],
+    "navigation": [
+      {
+        "id": "nav-intro",
+        "label": "Intro",
+        "href": "#intro-sequence",
+        "sectionId": "intro-sequence",
+        "sortOrder": 1,
+        "enabled": true
+      },
+      {
+        "id": "nav-photo",
+        "label": "Photography",
+        "href": "#photography",
+        "sectionId": "photography",
+        "sortOrder": 2,
+        "enabled": true
+      },
+      {
+        "id": "nav-video",
+        "label": "Videography",
+        "href": "#videography",
+        "sectionId": "videography",
+        "sortOrder": 3,
+        "enabled": true
+      },
+      {
+        "id": "nav-reels",
+        "label": "Reels",
+        "href": "#reels",
+        "sectionId": "reels",
+        "sortOrder": 4,
+        "enabled": true
+      },
+      {
+        "id": "nav-about",
+        "label": "About",
+        "href": "#about",
+        "sectionId": "about",
+        "sortOrder": 5,
+        "enabled": true
+      },
+      {
+        "id": "nav-contact",
+        "label": "Contact",
+        "href": "#contact",
+        "sectionId": "contact",
+        "sortOrder": 6,
+        "enabled": true
+      }
+    ]
+  },
+  "driveSettings": {
+    "selectedFolders": []
+  }
+}

@@ -30,10 +30,14 @@ export default function SoftwareExperiencePage() {
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h2 className="text-xl font-semibold text-white">{exp.role}</h2>
-                <span className="font-mono text-xs text-cyan-300">{exp.period}</span>
+                <span className="font-mono text-xs text-cyan-300">
+                  {[exp.startDate, exp.current ? 'Present' : exp.endDate].filter(Boolean).join(' – ')}
+                </span>
               </div>
               <div className="text-sm text-zinc-400">{exp.organization}</div>
-              <p className="text-sm text-zinc-300 leading-relaxed pt-1">{exp.description}</p>
+              {exp.description && (
+                <p className="text-sm text-zinc-300 leading-relaxed pt-1">{exp.description}</p>
+              )}
             </article>
           ))}
         </div>

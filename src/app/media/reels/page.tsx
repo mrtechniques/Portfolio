@@ -1,5 +1,5 @@
 import { getMediaPortfolioData } from '@media/lib/media/provider';
-import ReelsSection from '@media/components/media/ReelsSection';
+import InstagramShowcaseSection from '@media/components/media/InstagramShowcaseSection';
 import MediaNavigation from '@media/components/media/MediaNavigation';
 
 export const dynamic = 'force-dynamic';
@@ -9,13 +9,13 @@ export default async function MediaReelsPage() {
   return (
     <main className="min-h-screen bg-[#08080b] text-[#f4f1ea]">
       <MediaNavigation
-        brandName={data.site.brandName}
-        brandSubtitle={data.site.brandSubtitle}
-        logoUrl={data.site.logoUrl}
+        brandName={data.brandName}
+        brandSubtitle={data.brandSubtitle}
+        logoUrl={data.logoUrl}
         navItems={data.navigation}
       />
       <div className="pt-16">
-        <ReelsSection reels={data.reels} />
+        <InstagramShowcaseSection instagram={data.instagram} />
       </div>
     </main>
   );

@@ -1,0 +1,40 @@
+{
+  "scopes": {
+    "home": {
+      "scope": "home",
+      "hasDraftChanges": false,
+      "isPublished": true,
+      "draftUpdatedAt": "2026-12-22T18:52:50.672Z",
+      "draftUpdatedBy": "system-seed",
+      "publishedAt": "2026-12-22T18:52:50.672Z",
+      "publishedBy": "system-seed"
+    },
+    "software": {
+      "scope": "software",
+      "hasDraftChanges": false,
+      "isPublished": true,
+      "draftUpdatedAt": "2026-12-22T18:52:50.672Z",
+      "draftUpdatedBy": "system-seed",
+      "publishedAt": "2026-12-22T18:52:50.672Z",
+      "publishedBy": "system-seed"
+    },
+    "media": {
+      "scope": "media",
+      "hasDraftChanges": false,
+      "isPublished": true,
+      "draftUpdatedAt": "2026-12-22T18:52:50.672Z",
+      "draftUpdatedBy": "system-seed",
+      "publishedAt": "2026-12-22T18:52:50.672Z",
+      "publishedBy": "system-seed"
+    },
+    "common": {
+      "scope": "common",
+      "hasDraftChanges": false,
+      "isPublished": true,
+      "draftUpdatedAt": "2026-12-22T18:52:50.672Z",
+      "draftUpdatedBy": "system-seed",
+      "publishedAt": "2026-12-22T18:52:50.672Z",
+      "publishedBy": "system-seed"
+    }
+  }
+}

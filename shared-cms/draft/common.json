@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-22T18:52:50.719Z",
+  "identity": {
+    "brandName": "MR TECHNIQUES",
+    "fullName": "MR TECHNIQUES",
+    "tagline": "ENGINEERING × AI × CREATIVITY",
+    "bio": "AI/ML engineering student, full-stack software developer, photographer, videographer, and creative director building intelligent digital systems and cinematic visual stories.",
+    "profileImageUrl": "",
+    "logoUrl": "",
+    "resumeUrl": "",
+    "location": "India",
+    "useInHome": true,
+    "useInSoftware": true,
+    "useInMedia": true
+  },
+  "contact": {
+    "email": "shajithtt786@gmail.com",
+    "phone": "",
+    "whatsappNumber": "+919567272816",
+    "useInHome": true,
+    "useInSoftware": true,
+    "useInMedia": true
+  },
+  "socials": [
+    {
+      "id": "soc-instagram",
+      "platform": "instagram",
+      "label": "Instagram",
+      "handle": "@mr_techniques",
+      "url": "https://instagram.com/mr_techniques",
+      "enabled": true,
+      "useInHome": true,
+      "useInSoftware": false,
+      "useInMedia": true
+    },
+    {
+      "id": "soc-github",
+      "platform": "github",
+      "label": "GitHub",
+      "handle": "mrtechniques",
+      "url": "https://github.com/mrtechniques",
+      "enabled": true,
+      "useInHome": true,
+      "useInSoftware": true,
+      "useInMedia": false
+    },
+    {
+      "id": "soc-linkedin",
+      "platform": "linkedin",
+      "label": "LinkedIn",
+      "handle": "",
+      "url": "",
+      "enabled": false,
+      "useInHome": true,
+      "useInSoftware": true,
+      "useInMedia": false
+    }
+  ],
+  "destinations": {
+    "homeUrl": "/home",
+    "softwareUrl": "/software",
+    "mediaUrl": "/media"
+  },
+  "seo": {
+    "defaultTitle": "MR TECHNIQUES — Engineering × AI × Creativity",
+    "defaultDescription": "Central digital identity connecting Software Engineering & AI/ML with Photography & Videography.",
+    "ogImageUrl": "",
+    "useInHome": true,
+    "useInSoftware": true,
+    "useInMedia": true
+  },
+  "overrides": {
+    "home": {},
+    "software": {},
+    "media": {}
+  }
+}
