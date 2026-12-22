@@ -3,9 +3,25 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowUpRight, ChevronDown, ChevronUp, FileText, Star } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronUp, FileText, Layers, Star } from 'lucide-react';
 import { GithubIcon } from '@/components/common/Icons';
-import { CmsProject } from '@/types/cms';
+import { CmsProject, ExpoModeSettings } from '@/types/cms';
+import ExpoModeExhibition from './ExpoModeExhibition';
+
+const DEFAULT_EXPO_SETTINGS: ExpoModeSettings = {
+  enabled: true,
+  eyebrow: 'MR TECHNIQUES // PROJECT EXHIBITION',
+  title: 'Engineering Edition',
+  subtitle:
+    'An editorial exhibition walking through shipped systems, architecture choices, applied AI/ML pipelines, and technical craft.',
+  expoButtonLabel: 'Expo Mode',
+  showMoreLabel: 'Show More',
+  showNavigation: true,
+  closingHeading: 'End of Exhibition',
+  closingText:
+    'Thank you for exploring the MR TECHNIQUES Engineering Edition. Return to the main portfolio to continue browsing.',
+  comeBackLabel: 'Come Back',
+};
 
 interface SoftwareSectionProps {
   projects: CmsProject[];
@@ -13,16 +29,21 @@ interface SoftwareSectionProps {
   moreProjectsLabel?: string;
   moreProjectsMode?: 'inline' | 'page';
   showAllOverride?: boolean;
+  expoSettings?: ExpoModeSettings;
+  brandName?: string;
 }
 
 export default function SoftwareSection({
   projects,
   displayLimit = 3,
-  moreProjectsLabel = 'More Projects',
+  moreProjectsLabel = 'Show More',
   moreProjectsMode = 'inline',
   showAllOverride = false,
+  expoSettings = DEFAULT_EXPO_SETTINGS,
+  brandName = 'MR TECHNIQUES',
 }: SoftwareSectionProps) {
   const [expanded, setExpanded] = useState(showAllOverride);
+  const [expoOpen, setExpoOpen] = useState(false);
 
   const hasLimit = !expanded && displayLimit !== 'all' && projects.length > displayLimit;
   const visibleProjects = hasLimit ? projects.slice(0, displayLimit) : projects;
@@ -207,38 +228,62 @@ export default function SoftwareSection({
           </div>
         )}
 
-        {/* Configurable More Projects Button */}
-        {!showAllOverride && displayLimit !== 'all' && projects.length > displayLimit && (
-          <div className="mt-12 flex justify-center">
-            {moreProjectsMode === 'page' ? (
-              <Link
-                href="/projects"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-mono text-xs uppercase tracking-widest transition-all"
-              >
-                <span>
-                  {moreProjectsLabel} ({remainingCount})
-                </span>
-                <ArrowUpRight className="w-4 h-4" />
-              </Link>
-            ) : (
+        {/* Exactly Two Primary Actions: SHOW MORE + EXPO MODE */}
+        {!showAllOverride && (
+          <div className="mt-14 flex flex-wrap items-center justify-center gap-4">
+            {displayLimit !== 'all' && projects.length > displayLimit && (
+              moreProjectsMode === 'page' ? (
+                <Link
+                  href="/projects"
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-mono text-xs font-semibold uppercase tracking-widest transition-all"
+                >
+                  <span>
+                    {expoSettings.showMoreLabel || moreProjectsLabel} ({remainingCount})
+                  </span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setExpanded((prev) => !prev)}
+                  className="inline-flex items-center gap-2 px-7 py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-mono text-xs font-semibold uppercase tracking-widest transition-all cursor-pointer"
+                >
+                  <span>
+                    {expanded
+                      ? 'Show Less'
+                      : `${expoSettings.showMoreLabel || moreProjectsLabel} (${remainingCount})`}
+                  </span>
+                  {expanded ? (
+                    <ChevronUp className="w-4 h-4" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4" />
+                  )}
+                </button>
+              )
+            )}
+
+            {expoSettings.enabled && projects.length > 0 && (
               <button
                 type="button"
-                onClick={() => setExpanded((prev) => !prev)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 font-mono text-xs uppercase tracking-widest transition-all cursor-pointer"
+                onClick={() => setExpoOpen(true)}
+                className="inline-flex items-center gap-2.5 px-7 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-black font-mono text-xs font-bold uppercase tracking-widest shadow-[0_0_28px_rgba(6,182,212,0.35)] transition-all cursor-pointer"
               >
-                <span>
-                  {expanded ? 'Show Fewer Projects' : `${moreProjectsLabel} (${remainingCount})`}
-                </span>
-                {expanded ? (
-                  <ChevronUp className="w-4 h-4" />
-                ) : (
-                  <ChevronDown className="w-4 h-4" />
-                )}
+                <Layers className="w-4 h-4" />
+                <span>{expoSettings.expoButtonLabel || 'Expo Mode'}</span>
               </button>
             )}
           </div>
         )}
       </div>
+
+      {/* Fullscreen Shopify-Editions-Inspired Project Exhibition */}
+      <ExpoModeExhibition
+        open={expoOpen}
+        projects={projects}
+        settings={expoSettings}
+        brandName={brandName}
+        onExit={() => setExpoOpen(false)}
+      />
     </section>
   );
 }

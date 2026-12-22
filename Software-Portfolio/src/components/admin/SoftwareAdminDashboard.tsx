@@ -522,6 +522,195 @@ export default function SoftwareAdminDashboard({
                 </label>
               </div>
 
+              {/* Expo Mode Exhibition Settings */}
+              <div className="rounded-2xl border border-white/10 bg-zinc-950/70 p-5 space-y-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display text-base text-white">Expo Mode Exhibition</h3>
+                    <p className="text-[11px] text-zinc-400">
+                      Configure the full-screen editorial project exhibition and navigation.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={cms.site.expoMode?.enabled ?? true}
+                        onChange={(e) =>
+                          patchCms((prev) => ({
+                            ...prev,
+                            site: {
+                              ...prev.site,
+                              expoMode: {
+                                enabled: e.target.checked,
+                                eyebrow: prev.site.expoMode?.eyebrow || 'MR TECHNIQUES // PROJECT EXHIBITION',
+                                title: prev.site.expoMode?.title || 'Engineering Edition',
+                                subtitle: prev.site.expoMode?.subtitle || '',
+                                expoButtonLabel: prev.site.expoMode?.expoButtonLabel || 'Expo Mode',
+                                showMoreLabel: prev.site.expoMode?.showMoreLabel || 'Show More',
+                                showNavigation: prev.site.expoMode?.showNavigation ?? true,
+                                closingHeading: prev.site.expoMode?.closingHeading || 'End of Exhibition',
+                                closingText: prev.site.expoMode?.closingText || '',
+                                comeBackLabel: prev.site.expoMode?.comeBackLabel || 'Come Back',
+                              },
+                            },
+                          }))
+                        }
+                      />
+                      <span>Enable Expo Mode</span>
+                    </label>
+                    <label className="inline-flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={cms.site.expoMode?.showNavigation ?? true}
+                        onChange={(e) =>
+                          patchCms((prev) => ({
+                            ...prev,
+                            site: {
+                              ...prev.site,
+                              expoMode: {
+                                ...(prev.site.expoMode || {
+                                  enabled: true,
+                                  eyebrow: 'MR TECHNIQUES // PROJECT EXHIBITION',
+                                  title: 'Engineering Edition',
+                                  subtitle: '',
+                                  expoButtonLabel: 'Expo Mode',
+                                  showMoreLabel: 'Show More',
+                                  closingHeading: 'End of Exhibition',
+                                  closingText: '',
+                                  comeBackLabel: 'Come Back',
+                                }),
+                                showNavigation: e.target.checked,
+                              },
+                            },
+                          }))
+                        }
+                      />
+                      <span>Show Chapter Rail</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  <label className="space-y-1">
+                    <span className="font-mono text-[10px] uppercase text-zinc-400">Exhibition Title</span>
+                    <input
+                      value={cms.site.expoMode?.title || 'Engineering Edition'}
+                      onChange={(e) =>
+                        patchCms((prev) => ({
+                          ...prev,
+                          site: {
+                            ...prev.site,
+                            expoMode: {
+                              ...(prev.site.expoMode || {
+                                enabled: true,
+                                eyebrow: 'MR TECHNIQUES // PROJECT EXHIBITION',
+                                subtitle: '',
+                                expoButtonLabel: 'Expo Mode',
+                                showMoreLabel: 'Show More',
+                                showNavigation: true,
+                                closingHeading: 'End of Exhibition',
+                                closingText: '',
+                                comeBackLabel: 'Come Back',
+                              }),
+                              title: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                      className="w-full rounded bg-zinc-900 border border-white/15 px-3 py-1.5 text-white"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-mono text-[10px] uppercase text-zinc-400">Expo Button Label</span>
+                    <input
+                      value={cms.site.expoMode?.expoButtonLabel || 'Expo Mode'}
+                      onChange={(e) =>
+                        patchCms((prev) => ({
+                          ...prev,
+                          site: {
+                            ...prev.site,
+                            expoMode: {
+                              ...(prev.site.expoMode || {
+                                enabled: true,
+                                eyebrow: 'MR TECHNIQUES // PROJECT EXHIBITION',
+                                title: 'Engineering Edition',
+                                subtitle: '',
+                                showMoreLabel: 'Show More',
+                                showNavigation: true,
+                                closingHeading: 'End of Exhibition',
+                                closingText: '',
+                                comeBackLabel: 'Come Back',
+                              }),
+                              expoButtonLabel: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                      className="w-full rounded bg-zinc-900 border border-white/15 px-3 py-1.5 text-white"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-mono text-[10px] uppercase text-zinc-400">Closing Heading</span>
+                    <input
+                      value={cms.site.expoMode?.closingHeading || 'End of Exhibition'}
+                      onChange={(e) =>
+                        patchCms((prev) => ({
+                          ...prev,
+                          site: {
+                            ...prev.site,
+                            expoMode: {
+                              ...(prev.site.expoMode || {
+                                enabled: true,
+                                eyebrow: 'MR TECHNIQUES // PROJECT EXHIBITION',
+                                title: 'Engineering Edition',
+                                subtitle: '',
+                                expoButtonLabel: 'Expo Mode',
+                                showMoreLabel: 'Show More',
+                                showNavigation: true,
+                                closingText: '',
+                                comeBackLabel: 'Come Back',
+                              }),
+                              closingHeading: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                      className="w-full rounded bg-zinc-900 border border-white/15 px-3 py-1.5 text-white"
+                    />
+                  </label>
+                  <label className="space-y-1">
+                    <span className="font-mono text-[10px] uppercase text-zinc-400">Come Back Label</span>
+                    <input
+                      value={cms.site.expoMode?.comeBackLabel || 'Come Back'}
+                      onChange={(e) =>
+                        patchCms((prev) => ({
+                          ...prev,
+                          site: {
+                            ...prev.site,
+                            expoMode: {
+                              ...(prev.site.expoMode || {
+                                enabled: true,
+                                eyebrow: 'MR TECHNIQUES // PROJECT EXHIBITION',
+                                title: 'Engineering Edition',
+                                subtitle: '',
+                                expoButtonLabel: 'Expo Mode',
+                                showMoreLabel: 'Show More',
+                                showNavigation: true,
+                                closingHeading: 'End of Exhibition',
+                                closingText: '',
+                              }),
+                              comeBackLabel: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                      className="w-full rounded bg-zinc-900 border border-white/15 px-3 py-1.5 text-white"
+                    />
+                  </label>
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
                 {/* List */}
                 <div className="lg:col-span-5 space-y-3">
@@ -832,6 +1021,80 @@ export default function SoftwareAdminDashboard({
                             }
                           />
                           <span>Featured</span>
+                        </label>
+                        <label className="inline-flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={editingProject.includeInExpo !== false}
+                            onChange={(e) =>
+                              patchCms((prev) => ({
+                                ...prev,
+                                projects: prev.projects.map((p) =>
+                                  p.id === editingProject.id
+                                    ? { ...p, includeInExpo: e.target.checked }
+                                    : p
+                                ),
+                              }))
+                            }
+                          />
+                          <span>Include in Expo Mode</span>
+                        </label>
+                      </div>
+
+                      <div className="pt-3 border-t border-white/10 space-y-3">
+                        <div className="font-mono text-[10px] uppercase text-cyan-300">
+                          Expo Mode Story Fields (Optional)
+                        </div>
+                        <label className="block space-y-1">
+                          <span className="font-mono text-[10px] text-zinc-400 uppercase">Problem Statement</span>
+                          <textarea
+                            rows={2}
+                            value={editingProject.problemStatement || ''}
+                            onChange={(e) =>
+                              patchCms((prev) => ({
+                                ...prev,
+                                projects: prev.projects.map((p) =>
+                                  p.id === editingProject.id
+                                    ? { ...p, problemStatement: e.target.value }
+                                    : p
+                                ),
+                              }))
+                            }
+                            className="w-full rounded bg-zinc-900 border border-white/15 px-3 py-1.5 text-white"
+                          />
+                        </label>
+                        <label className="block space-y-1">
+                          <span className="font-mono text-[10px] text-zinc-400 uppercase">Architecture &amp; System Design</span>
+                          <textarea
+                            rows={2}
+                            value={editingProject.architecture || ''}
+                            onChange={(e) =>
+                              patchCms((prev) => ({
+                                ...prev,
+                                projects: prev.projects.map((p) =>
+                                  p.id === editingProject.id
+                                    ? { ...p, architecture: e.target.value }
+                                    : p
+                                ),
+                              }))
+                            }
+                            className="w-full rounded bg-zinc-900 border border-white/15 px-3 py-1.5 text-white"
+                          />
+                        </label>
+                        <label className="block space-y-1">
+                          <span className="font-mono text-[10px] text-zinc-400 uppercase">Role</span>
+                          <input
+                            value={editingProject.role || ''}
+                            onChange={(e) =>
+                              patchCms((prev) => ({
+                                ...prev,
+                                projects: prev.projects.map((p) =>
+                                  p.id === editingProject.id ? { ...p, role: e.target.value } : p
+                                ),
+                              }))
+                            }
+                            className="w-full rounded bg-zinc-900 border border-white/15 px-3 py-1.5 text-white"
+                          />
                         </label>
                       </div>
                     </div>

@@ -267,13 +267,15 @@ export default function SoftwarePortfolioClient({ cms }: SoftwarePortfolioClient
           </section>
         )}
 
-        {/* 5. PROJECTS (Configurable Display Limit + More Projects Button) */}
+        {/* 5. PROJECTS (Show More + Expo Mode Exhibition) */}
         {isSectionVisible('projects') && (
           <SoftwareSection
             projects={projects}
             displayLimit={site.projectDisplayLimit}
             moreProjectsLabel={site.moreProjectsLabel}
             moreProjectsMode={site.moreProjectsMode}
+            expoSettings={site.expoMode}
+            brandName={site.brandName}
           />
         )}
 

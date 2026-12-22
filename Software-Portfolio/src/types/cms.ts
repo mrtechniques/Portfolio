@@ -29,6 +29,28 @@ export interface CmsSectionOrderItem {
   order: number;
 }
 
+export interface ExpoContentBlock {
+  id: string;
+  type: 'heading' | 'text' | 'image' | 'video' | 'quote' | 'list' | 'link';
+  title?: string;
+  content?: string;
+  url?: string;
+  items?: string[];
+}
+
+export interface ExpoModeSettings {
+  enabled: boolean;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  expoButtonLabel: string;
+  showMoreLabel: string;
+  showNavigation: boolean;
+  closingHeading: string;
+  closingText: string;
+  comeBackLabel: string;
+}
+
 export interface CmsProject {
   id: string;
   slug: string;
@@ -51,6 +73,17 @@ export interface CmsProject {
   featured: boolean;
   published: boolean;
   order: number;
+  // Optional Expo Mode exhibition fields (only rendered when populated)
+  includeInExpo?: boolean;
+  problemStatement?: string;
+  objectives?: string;
+  architecture?: string;
+  features?: string[];
+  role?: string;
+  challenges?: string;
+  solutions?: string;
+  results?: string;
+  contentBlocks?: ExpoContentBlock[];
 }
 
 export interface CmsSkill extends SkillItem {
@@ -144,6 +177,7 @@ export interface CmsSiteSettings {
   moreProjectsMode: 'inline' | 'page';
   prioritizeFeaturedProjects: boolean;
   projectCategories: string[];
+  expoMode?: ExpoModeSettings;
   navigation: CmsNavItem[];
   sections: CmsSectionOrderItem[];
 }

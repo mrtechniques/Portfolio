@@ -31,10 +31,24 @@ export function createSeedCms(): SoftwareCmsDocument {
       accentColor: '#06b6d4',
       defaultTheme: 'dark',
       projectDisplayLimit: 3,
-      moreProjectsLabel: 'More Projects',
+      moreProjectsLabel: 'Show More',
       moreProjectsMode: 'inline',
       prioritizeFeaturedProjects: true,
       projectCategories: ['AI/ML & Vision', 'Full Stack Web', 'Creative Automation', 'Developer Tools'],
+      expoMode: {
+        enabled: true,
+        eyebrow: 'MR TECHNIQUES // PROJECT EXHIBITION',
+        title: 'Engineering Edition',
+        subtitle:
+          'An editorial exhibition walking through shipped systems, architecture choices, applied AI/ML pipelines, and technical craft.',
+        expoButtonLabel: 'Expo Mode',
+        showMoreLabel: 'Show More',
+        showNavigation: true,
+        closingHeading: 'End of Exhibition',
+        closingText:
+          'Thank you for exploring the MR TECHNIQUES Engineering Edition. Return to the main portfolio to continue browsing.',
+        comeBackLabel: 'Come Back',
+      },
       navigation: [
         { id: 'nav-home', label: 'Home', href: '#home', enabled: true, order: 1 },
         { id: 'nav-about', label: 'About', href: '#about', enabled: true, order: 2 },
@@ -93,6 +107,7 @@ export function createSeedCms(): SoftwareCmsDocument {
       metrics: p.metrics,
       featured: idx < 2,
       published: true,
+      includeInExpo: true,
       order: idx + 1,
     })),
     experience: [
