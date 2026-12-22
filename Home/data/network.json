@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-21T10:48:44.077Z",
+  "updatedAt": "2026-12-22T09:15:32.736Z",
   "intro": {
     "brandName": "MR TECHNIQUES",
     "tagline": "ENGINEERING × AI × CREATIVITY",
     "subline": "Interactive Identity Network",
-    "durationMs": 4200,
+    "durationMs": 5600,
     "soundEnabledDefault": false,
     "rememberSession": true
   },
@@ -13,7 +13,7 @@
     "backgroundColor": "#050814",
     "gridColor": "rgba(96, 165, 250, 0.06)",
     "edgeOpacity": 0.28,
-    "particleDensity": 90,
+    "particleDensity": 117,
     "animationSpeed": 1,
     "glowIntensity": 0.85,
     "showLabelsMode": "smart",

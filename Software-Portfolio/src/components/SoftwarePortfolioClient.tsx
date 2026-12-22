@@ -21,7 +21,6 @@ import {
   Settings,
 } from 'lucide-react';
 import SoftwareTerminal from '@/components/engineering/SoftwareTerminal';
-import EngineeringARHud from '@/components/engineering/EngineeringARHud';
 import SoftwareSection from '@/components/sections/SoftwareSection';
 import TechnicalArsenal from '@/components/sections/TechnicalArsenal';
 import { GithubIcon } from '@/components/common/Icons';
@@ -129,7 +128,7 @@ export default function SoftwarePortfolioClient({ cms }: SoftwarePortfolioClient
       </header>
 
       <main>
-        {/* 1. HOME / TERMINAL HERO + ENGINEERING AR HUD */}
+        {/* 1. HOME / TERMINAL HERO */}
         {isSectionVisible('home') && (
           <section id="home" className="relative py-16 sm:py-24 tech-grid-bg overflow-hidden">
             <div className="pointer-events-none absolute top-16 left-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-[150px]" />
@@ -175,8 +174,6 @@ export default function SoftwarePortfolioClient({ cms }: SoftwarePortfolioClient
                 </div>
                 <SoftwareTerminal />
               </div>
-
-              <EngineeringARHud />
             </div>
           </section>
         )}

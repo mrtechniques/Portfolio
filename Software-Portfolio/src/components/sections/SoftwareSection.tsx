@@ -65,17 +65,11 @@ export default function SoftwareSection({
               05 // CODE &amp; INTELLIGENCE
             </div>
             <h2 className="font-display font-semibold text-3xl sm:text-5xl text-white tracking-wide">
-              Software <span className="text-zinc-500">Dossier</span>
+              Projects
             </h2>
             <p className="mt-2 text-zinc-400 text-sm sm:text-base max-w-xl">
               Selected engineering systems, AI/ML builds, and full-stack applications managed dynamically through the CMS.
             </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="px-3 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono">
-              PUBLISHED: {projects.length}
-            </span>
           </div>
         </div>
 
