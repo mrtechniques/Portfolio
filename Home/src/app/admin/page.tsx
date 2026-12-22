@@ -1,16 +1,17 @@
-import { isAuthenticated } from '@/lib/auth';
+import { getCentralSession } from '@/lib/central/auth';
 import { readGraph } from '@/lib/graphStore';
-import AdminDashboard from '@/components/admin/AdminDashboard';
+import CentralAdminShell from '@/components/admin/CentralAdminShell';
 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminPage() {
-  const session = await isAuthenticated();
+  const session = await getCentralSession();
   const initialData = session ? readGraph() : null;
   return (
-    <AdminDashboard
+    <CentralAdminShell
       initialAuthenticated={Boolean(session)}
       initialUsername={session?.username || ''}
+      initialRole={session?.role || 'owner'}
       initialGraph={initialData}
     />
   );
