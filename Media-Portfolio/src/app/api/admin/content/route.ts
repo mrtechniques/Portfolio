@@ -31,6 +31,13 @@ export async function PUT(req: NextRequest) {
   db.siteContent = {
     ...db.siteContent,
     ...body.siteContent,
+    videoArcSettings: body.siteContent.videoArcSettings
+      ? {
+          curve: Number(body.siteContent.videoArcSettings.curve ?? 1),
+          split: Number(body.siteContent.videoArcSettings.split ?? 1),
+          parallax: Number(body.siteContent.videoArcSettings.parallax ?? 1),
+        }
+      : db.siteContent.videoArcSettings,
     about: {
       ...db.siteContent.about,
       ...(body.siteContent.about || {}),

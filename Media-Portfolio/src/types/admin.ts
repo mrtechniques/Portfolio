@@ -9,6 +9,7 @@ import {
   InstagramPostItem,
   PhotoCategoryConfig,
   VideoCategoryConfig,
+  VideoArcSettings,
 } from './media';
 
 export type AdminRole = 'owner' | 'editor';
@@ -82,6 +83,7 @@ export interface SiteContentRecord {
   heroSubtitle: string;
   heroBgUrl?: string;
   logoUrl?: string;
+  videoArcSettings?: VideoArcSettings;
   about: AboutContentConfig;
   contact: ContactConfig;
   socialLinks: SocialLinkConfig[];

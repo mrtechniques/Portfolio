@@ -45,6 +45,7 @@ export default function MediaPortfolioClient({ data }: MediaPortfolioClientProps
             key="videography"
             categories={data.videoCategories}
             videos={data.videos}
+            arcSettings={data.videoArcSettings}
           />
         );
       case 'about':

@@ -245,6 +245,12 @@ export interface HomepageSectionConfig {
   sortOrder: number;
 }
 
+export interface VideoArcSettings {
+  curve: number;
+  split: number;
+  parallax: number;
+}
+
 export interface MediaPortfolioData {
   providerSource: MediaProviderType;
   isUsingSampleData: boolean;
@@ -259,6 +265,7 @@ export interface MediaPortfolioData {
   photos: MediaPhotoAsset[];
   videoCategories: VideoCategoryConfig[];
   videos: MediaVideoProject[];
+  videoArcSettings: VideoArcSettings;
   about: AboutContentConfig;
   instagram: InstagramSectionConfig;
   socialLinks: SocialLinkConfig[];

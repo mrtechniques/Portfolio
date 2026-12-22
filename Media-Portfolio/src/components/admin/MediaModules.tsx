@@ -25,7 +25,8 @@ import {
   SafeAdminUser,
   DashboardSummary,
 } from '@/types/admin';
-import { MediaPublishStatus, VideoCategoryConfig } from '@/types/media';
+import { MediaPublishStatus, VideoArcSettings, VideoCategoryConfig } from '@/types/media';
+import { ArcGallery } from '@/components/ui/arc-gallery';
 
 /* =========================================================
    Videography Management
@@ -34,19 +35,58 @@ export function VideographyManager({
   videos,
   categories,
   events,
+  initialArcSettings,
   onRefresh,
   onToast,
 }: {
   videos: AdminVideoRecord[];
   categories: VideoCategoryConfig[];
   events: MediaEventRecord[];
+  initialArcSettings?: VideoArcSettings;
   onRefresh: () => Promise<void>;
   onToast: (msg: string, isError?: boolean) => void;
 }) {
   const [editing, setEditing] = useState<Partial<AdminVideoRecord> | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [arcCurve, setArcCurve] = useState(initialArcSettings?.curve ?? 1);
+  const [arcSplit, setArcSplit] = useState(initialArcSettings?.split ?? 1);
+  const [arcParallax, setArcParallax] = useState(initialArcSettings?.parallax ?? 1);
+  const [savingArc, setSavingArc] = useState(false);
   const videoInputRef = useRef<HTMLInputElement | null>(null);
   const thumbInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleSaveArcSettings = async () => {
+    setSavingArc(true);
+    try {
+      const res = await fetch('/api/admin/content', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          siteContent: {
+            videoArcSettings: {
+              curve: arcCurve,
+              split: arcSplit,
+              parallax: arcParallax,
+            },
+          },
+        }),
+      });
+      if (res.ok) {
+        onToast('Video Arc Gallery settings saved & published.');
+        await onRefresh();
+      } else {
+        onToast('Failed to save Arc Gallery settings.', true);
+      }
+    } finally {
+      setSavingArc(false);
+    }
+  };
+
+  const previewArcItems = videos.map((v) => ({
+    image: v.thumbnailUrl,
+    title: v.title,
+    caption: v.description || `${v.category} · ${v.aspectRatio}`,
+  }));
 
   const editableCategories = categories.filter((c) => c.slug !== 'All');
 
@@ -103,7 +143,7 @@ export function VideographyManager({
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-3xl text-white">Videography</h1>
-          <p className="text-xs text-zinc-400 mt-1">Manage films, trailers, and horizontal/vertical video projects.</p>
+          <p className="text-xs text-zinc-400 mt-1">Manage films, trailers, and tune the live WebGL Arc Gallery.</p>
         </div>
         <button
           type="button"
@@ -122,6 +162,117 @@ export function VideographyManager({
         >
           <Plus className="w-4 h-4" /> Add Video
         </button>
+      </div>
+
+      {/* Live Arc Gallery Preview & Motion Controls */}
+      <div className="rounded-2xl border border-white/10 bg-[#0a0a0e] overflow-hidden">
+        <div className="px-5 py-4 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm font-medium text-white">Arc Gallery Live Preview</h2>
+            <p className="text-[11px] text-zinc-400 mt-0.5">
+              Adjust Curve, Split (chromatic shift), and Parallax — drag or scroll the preview below to feel the motion.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setArcCurve(1);
+                setArcSplit(1);
+                setArcParallax(1);
+              }}
+              className="px-3 py-1.5 rounded-lg border border-white/15 text-[11px] text-zinc-300 hover:text-white cursor-pointer"
+            >
+              Reset
+            </button>
+            <button
+              type="button"
+              disabled={savingArc}
+              onClick={handleSaveArcSettings}
+              className="px-3.5 py-1.5 rounded-lg bg-[#f4f1ea] text-[#08080b] text-[11px] font-semibold cursor-pointer disabled:opacity-60"
+            >
+              {savingArc ? 'Saving...' : 'Save Arc Settings'}
+            </button>
+          </div>
+        </div>
+
+        {/* Sliders */}
+        <div className="px-5 py-4 grid grid-cols-1 sm:grid-cols-3 gap-5 border-b border-white/[0.08] bg-zinc-950/60 text-xs">
+          <label className="space-y-1.5">
+            <div className="flex justify-between">
+              <span className="text-zinc-300 font-medium">Curve (Swell)</span>
+              <span className="text-zinc-400 tabular-nums">{arcCurve.toFixed(2)}</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={2.5}
+              step={0.05}
+              value={arcCurve}
+              onChange={(e) => setArcCurve(Number(e.target.value))}
+              className="w-full accent-[#f4f1ea]"
+            />
+          </label>
+
+          <label className="space-y-1.5">
+            <div className="flex justify-between">
+              <span className="text-zinc-300 font-medium">Split (Color RGB)</span>
+              <span className="text-zinc-400 tabular-nums">{arcSplit.toFixed(2)}</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={2.5}
+              step={0.05}
+              value={arcSplit}
+              onChange={(e) => setArcSplit(Number(e.target.value))}
+              className="w-full accent-[#f4f1ea]"
+            />
+          </label>
+
+          <label className="space-y-1.5">
+            <div className="flex justify-between">
+              <span className="text-zinc-300 font-medium">Parallax (Drift)</span>
+              <span className="text-zinc-400 tabular-nums">{arcParallax.toFixed(2)}</span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={2.5}
+              step={0.05}
+              value={arcParallax}
+              onChange={(e) => setArcParallax(Number(e.target.value))}
+              className="w-full accent-[#f4f1ea]"
+            />
+          </label>
+        </div>
+
+        {/* Live WebGL2 Preview Canvas */}
+        <div className="bg-[#08080b]">
+          {previewArcItems.length > 0 ? (
+            <ArcGallery
+              items={previewArcItems}
+              curve={arcCurve}
+              split={arcSplit}
+              parallax={arcParallax}
+              ratio={1.48}
+              accent="#f4f1ea"
+              ink="rgba(244,241,234,0.62)"
+              titleWeight={400}
+              captionWeight={300}
+              heightClassName="h-[380px] sm:h-[430px]"
+              cursor={
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#f4f1ea] text-[10px] font-semibold uppercase tracking-wider text-[#08080b] shadow-lg">
+                  Play
+                </span>
+              }
+            />
+          ) : (
+            <div className="h-[220px] flex items-center justify-center text-xs text-zinc-500">
+              Add at least one video to preview the Arc Gallery.
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -339,6 +339,7 @@ export default function AdminDashboardClient({
               videos={videos}
               categories={videoCategories}
               events={events}
+              initialArcSettings={siteContent?.videoArcSettings}
               onRefresh={refreshAll}
               onToast={showToast}
             />

@@ -1,31 +1,47 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Play, X, ArrowUpRight } from 'lucide-react';
-import { MediaVideoProject, VideoCategoryConfig } from '@/types/media';
+import { MediaVideoProject, VideoArcSettings, VideoCategoryConfig } from '@/types/media';
 import { aspectRatioToCss } from '@/lib/media/utils';
 import { useMediaViewerLock } from '@/lib/media/scrollLock';
+import { ArcGallery, type ArcItem } from '@/components/ui/arc-gallery';
 
 interface VideographyPortfolioSectionProps {
   categories: VideoCategoryConfig[];
   videos: MediaVideoProject[];
+  arcSettings?: VideoArcSettings;
 }
 
 export default function VideographyPortfolioSection({
   categories,
   videos,
+  arcSettings = { curve: 1, split: 1, parallax: 1 },
 }: VideographyPortfolioSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeVideo, setActiveVideo] = useState<MediaVideoProject | null>(null);
   const [shouldPlayModalVideo, setShouldPlayModalVideo] = useState(false);
   const prefersReducedMotion = useReducedMotion();
 
-  const filteredVideos =
-    selectedCategory === 'All'
-      ? videos
-      : videos.filter((v) => v.category === selectedCategory);
+  const filteredVideos = useMemo(
+    () =>
+      selectedCategory === 'All'
+        ? videos
+        : videos.filter((v) => v.category === selectedCategory),
+    [selectedCategory, videos]
+  );
+
+  const arcItems: ArcItem[] = useMemo(
+    () =>
+      filteredVideos.map((v) => ({
+        image: v.thumbnailUrl,
+        title: v.title,
+        caption: v.description || `${v.category}${v.duration ? ` · ${v.duration}` : ''}`,
+      })),
+    [filteredVideos]
+  );
 
   useMediaViewerLock(Boolean(activeVideo));
 
@@ -63,10 +79,10 @@ export default function VideographyPortfolioSection({
   return (
     <section
       id="videography"
-      className="relative py-24 sm:py-32 bg-[#08080b] border-t border-[#f4f1ea]/[0.06] scroll-mt-20"
+      className="relative py-20 sm:py-24 bg-[#08080b] border-t border-[#f4f1ea]/[0.06] scroll-mt-20 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <header className="max-w-2xl mb-14 space-y-4">
+        <header className="max-w-2xl mb-10 space-y-4">
           <h2 className="font-display font-normal text-4xl sm:text-5xl text-[#f4f1ea] tracking-wide">
             Videography
           </h2>
@@ -79,7 +95,7 @@ export default function VideographyPortfolioSection({
         <div
           role="tablist"
           aria-label="Filter videography by category"
-          className="flex flex-wrap items-center gap-x-7 gap-y-3 pb-6 mb-12 border-b border-[#f4f1ea]/[0.08]"
+          className="flex flex-wrap items-center gap-x-7 gap-y-3 pb-5 mb-4 border-b border-[#f4f1ea]/[0.08]"
         >
           {categories.map((cat) => {
             const count =
@@ -113,71 +129,52 @@ export default function VideographyPortfolioSection({
             );
           })}
         </div>
-
-        {/* Mixed Aspect-Ratio Video Grid */}
-        <div className="columns-1 md:columns-2 gap-8 space-y-8">
-          {filteredVideos.map((video, idx) => (
-            <motion.article
-              key={video.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.45, delay: Math.min(idx * 0.05, 0.2) }}
-              className="group break-inside-avoid"
-            >
-              <button
-                type="button"
-                onClick={() => openProject(video)}
-                aria-label={`Open ${video.title}`}
-                className="relative block w-full overflow-hidden rounded-[2px] bg-zinc-950 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#f4f1ea]"
-                style={{ aspectRatio: aspectRatioToCss(video.aspectRatio) }}
-              >
-                <Image
-                  src={video.thumbnailUrl}
-                  alt={video.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  loading="lazy"
-                  className="object-cover transition-[transform,filter] duration-500 ease-out group-hover:scale-[1.03] group-hover:blur-[2px] opacity-90"
-                />
-                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/45 transition-colors duration-400" />
-
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="btn-editorial-icon !w-14 !h-14 !bg-black/45 group-hover:!bg-[#f4f1ea] group-hover:!text-[#08080b]">
-                    <Play className="w-5 h-5 fill-current translate-x-0.5" />
-                  </span>
-                </div>
-
-                {video.duration && (
-                  <span className="absolute bottom-3 right-4 text-[10px] tracking-[0.18em] text-[#f4f1ea]/85 tabular-nums">
-                    {video.duration}
-                  </span>
-                )}
-              </button>
-
-              <div className="pt-4 space-y-1.5">
-                <div className="flex items-baseline justify-between gap-4">
-                  <button
-                    type="button"
-                    onClick={() => openProject(video)}
-                    className="text-left font-display font-normal text-xl text-[#f4f1ea] hover:text-white transition-colors cursor-pointer"
-                  >
-                    {video.title}
-                  </button>
-                  <span className="text-[10px] tracking-[0.18em] uppercase text-[#f4f1ea]/45 shrink-0">
-                    {video.category}
-                  </span>
-                </div>
-                <p className="font-serif-editorial text-base text-[#f4f1ea]/60 line-clamp-2 leading-relaxed">
-                  {video.description}
-                </p>
-              </div>
-            </motion.article>
-          ))}
-        </div>
       </div>
 
-      {/* Editorial Video Details Modal */}
+      {/* Interactive WebGL2 ArcGallery Video Showcase */}
+      {arcItems.length > 0 ? (
+        <div className="w-full relative mt-2">
+          <ArcGallery
+            key={`${selectedCategory}-${arcItems.length}`}
+            items={arcItems}
+            curve={arcSettings.curve}
+            split={arcSettings.split}
+            parallax={arcSettings.parallax}
+            ratio={1.48}
+            accent="#f4f1ea"
+            ink="rgba(244,241,234,0.62)"
+            titleWeight={400}
+            captionWeight={300}
+            heightClassName="h-[68svh] sm:h-[74svh] min-h-[420px] max-h-[760px]"
+            onSelectItem={(idx) => {
+              const chosen = filteredVideos[idx];
+              if (chosen) openProject(chosen);
+            }}
+            cursor={
+              <span className="flex h-16 w-16 items-center justify-center rounded-full bg-[#f4f1ea] text-[11px] font-semibold uppercase tracking-[0.12em] text-[#08080b] shadow-[0_16px_36px_-12px_rgba(0,0,0,0.75)]">
+                Play
+              </span>
+            }
+          >
+            <div className="pointer-events-none absolute inset-x-0 top-5 mx-auto max-w-7xl px-5 sm:px-8 flex items-center justify-between">
+              <span className="text-[10px] tracking-[0.22em] uppercase text-[#f4f1ea]/40">
+                Scroll or drag to browse · Click to watch
+              </span>
+              <span className="text-[10px] tracking-[0.2em] uppercase text-[#f4f1ea]/35 tabular-nums">
+                {filteredVideos.length} {filteredVideos.length === 1 ? 'film' : 'films'}
+              </span>
+            </div>
+          </ArcGallery>
+        </div>
+      ) : (
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-20 text-center">
+          <p className="font-serif-editorial italic text-xl text-[#f4f1ea]/55">
+            No videos in this category yet.
+          </p>
+        </div>
+      )}
+
+      {/* Editorial Video Details & Playback Modal */}
       <AnimatePresence>
         {activeVideo && (
           <motion.div

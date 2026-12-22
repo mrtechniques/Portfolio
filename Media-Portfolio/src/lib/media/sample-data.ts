@@ -644,4 +644,10 @@ export const SAMPLE_MEDIA_DATA: MediaPortfolioData = {
     // Intentionally null until a real backend mail/storage endpoint exists
     formEndpointUrl: null,
   },
+
+  videoArcSettings: {
+    curve: 1,
+    split: 1,
+    parallax: 1,
+  },
 };

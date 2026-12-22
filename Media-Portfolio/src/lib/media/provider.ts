@@ -67,6 +67,11 @@ class PersistentCmsMediaProvider implements MediaContentProvider {
         photos,
         videoCategories,
         videos,
+        videoArcSettings: db.siteContent.videoArcSettings || {
+          curve: 1,
+          split: 1,
+          parallax: 1,
+        },
         about: db.siteContent.about,
         instagram: {
           ...SAMPLE_MEDIA_DATA.instagram,
