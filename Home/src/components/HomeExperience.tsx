@@ -5,7 +5,10 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowUpRight,
+  Camera,
+  Code2,
   Compass,
+  Globe,
   Maximize2,
   Minus,
   Plus,
@@ -16,6 +19,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { GraphDocument, GraphNode } from '@/types/graph';
+import { MAIN_HOME_URL, MEDIA_PORTFOLIO_URL, SOFTWARE_PORTFOLIO_URL } from '@/lib/portfolioLinks';
 import NetworkCanvas from './network/NetworkCanvas';
 import NodeDetailPanel from './network/NodeDetailPanel';
 import { ambientAudio } from './network/ambientAudio';
@@ -196,6 +200,8 @@ export default function HomeExperience({ initialGraph }: HomeExperienceProps) {
 
   const mediaDest = graph.destinations.find((d) => d.id === 'media' && d.enabled);
   const softwareDest = graph.destinations.find((d) => d.id === 'software' && d.enabled);
+  const mediaHref = mediaDest?.url || MEDIA_PORTFOLIO_URL;
+  const softwareHref = softwareDest?.url || SOFTWARE_PORTFOLIO_URL;
 
   return (
     <main className="relative w-screen h-screen overflow-hidden bg-[#050814] text-slate-100 select-none">
@@ -382,40 +388,46 @@ export default function HomeExperience({ initialGraph }: HomeExperienceProps) {
         </div>
       )}
 
-      {/* Bottom-Center Quiet Two-Destination Portals */}
+      {/* Bottom-Center Cross-Portfolio Navigation (Home active + Media + Software) */}
       {introDone && (mediaDest || softwareDest) && (
         <nav
-          aria-label="Portfolio destinations"
-          className="fixed bottom-4 right-4 sm:bottom-5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-20 flex items-center gap-2"
+          aria-label="Cross-portfolio navigation"
+          className="fixed bottom-4 right-4 sm:bottom-5 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-20 flex items-center gap-1.5 network-glass rounded-full px-1.5 py-1.5"
         >
+          <a
+            href={MAIN_HOME_URL}
+            aria-current="page"
+            onClick={(e) => {
+              e.preventDefault();
+              handleResetView();
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 bg-white/12 border border-white/25 text-white font-mono-tech text-[10px] font-semibold tracking-[0.16em] uppercase transition-colors cursor-pointer"
+          >
+            <Globe className="w-3 h-3 text-blue-300" />
+            <span className="hidden sm:inline">Home</span>
+          </a>
           {mediaDest && (
             <a
-              href={mediaDest.url}
-              className="group network-glass rounded-full px-3.5 py-2 sm:px-4 flex items-center gap-2 border-amber-400/35 hover:border-amber-400/80 transition-all"
+              href={mediaHref}
+              className="group inline-flex items-center gap-1.5 rounded-full px-3 sm:px-3.5 py-1 border border-transparent hover:border-amber-400/50 hover:bg-amber-400/10 transition-all"
             >
-              <span
-                className="w-2 h-2 rounded-[1px]"
-                style={{ backgroundColor: mediaDest.accentColor }}
-              />
-              <span className="font-mono-tech text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-amber-200 group-hover:text-white">
+              <Camera className="w-3 h-3 text-amber-300/90" />
+              <span className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] uppercase text-amber-200 group-hover:text-white">
                 {mediaDest.label}
               </span>
-              <ArrowUpRight className="w-3 h-3 text-amber-300/80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight className="w-3 h-3 text-amber-300/75 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
           )}
           {softwareDest && (
             <a
-              href={softwareDest.url}
-              className="group network-glass rounded-full px-3.5 py-2 sm:px-4 flex items-center gap-2 border-cyan-400/35 hover:border-cyan-400/80 transition-all"
+              href={softwareHref}
+              className="group inline-flex items-center gap-1.5 rounded-full px-3 sm:px-3.5 py-1 border border-transparent hover:border-cyan-400/50 hover:bg-cyan-400/10 transition-all"
             >
-              <span
-                className="w-2 h-2 rounded-[1px]"
-                style={{ backgroundColor: softwareDest.accentColor }}
-              />
-              <span className="font-mono-tech text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] uppercase text-cyan-200 group-hover:text-white">
+              <Code2 className="w-3 h-3 text-cyan-300/90" />
+              <span className="font-mono-tech text-[10px] font-semibold tracking-[0.16em] uppercase text-cyan-200 group-hover:text-white">
                 {softwareDest.label}
               </span>
-              <ArrowUpRight className="w-3 h-3 text-cyan-300/80 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+              <ArrowUpRight className="w-3 h-3 text-cyan-300/75 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
             </a>
           )}
         </nav>
