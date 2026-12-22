@@ -1,14 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, IBM_Plex_Sans, Fira_Code } from "next/font/google";
+import { Cinzel, Cormorant_Garamond, Fira_Code } from "next/font/google";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+// Closest free Google Font equivalents to luxury display faces like Alison / Fatimi
+const cinzel = Cinzel({
   variable: "--font-display",
   subsets: ["latin"],
   display: "swap",
 });
 
-const ibmPlexSans = IBM_Plex_Sans({
+const cormorant = Cormorant_Garamond({
   variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
@@ -55,7 +56,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${ibmPlexSans.variable} ${firaCode.variable}`}
+      className={`${cinzel.variable} ${cormorant.variable} ${firaCode.variable}`}
     >
       <body className="min-h-screen bg-[#08080b] text-[#f4f4f7] selection:bg-cyan-500/30 selection:text-white antialiased overflow-x-clip">
         {children}
