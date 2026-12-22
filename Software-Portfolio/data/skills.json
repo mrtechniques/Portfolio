@@ -1,244 +1,190 @@
 {
   "radarAxes": [
-    { "label": "Frontend / UX", "value": 94, "fullMark": 100, "key": "frontend" },
+    { "label": "Frontend / UX", "value": 92, "fullMark": 100, "key": "frontend" },
     { "label": "Backend Systems", "value": 88, "fullMark": 100, "key": "backend" },
-    { "label": "AI & Machine Learning", "value": 92, "fullMark": 100, "key": "aiml" },
-    { "label": "Computer Vision", "value": 90, "fullMark": 100, "key": "vision" },
-    { "label": "Cinematography", "value": 98, "fullMark": 100, "key": "cinema" },
-    { "label": "Color Grading / VFX", "value": 95, "fullMark": 100, "key": "post" }
+    { "label": "AI & Machine Learning", "value": 90, "fullMark": 100, "key": "aiml" },
+    { "label": "Computer Vision", "value": 89, "fullMark": 100, "key": "vision" },
+    { "label": "Cloud & DevOps", "value": 84, "fullMark": 100, "key": "devops" },
+    { "label": "Data & Databases", "value": 86, "fullMark": 100, "key": "data" }
   ],
   "categories": [
     "Languages",
     "Frameworks",
     "AI/ML",
-    "Tools",
-    "Creative Tools"
+    "Data & Cloud",
+    "Tools"
   ],
   "skills": [
     {
       "name": "Python",
       "category": "Languages",
       "icon": "python",
-      "level": 94,
+      "level": 92,
       "radarKey": "aiml",
-      "experience": "4+ yrs",
-      "tags": ["Data Science", "PyTorch", "OpenCV", "FastAPI"]
+      "experience": "Core",
+      "tags": ["Data Science", "PyTorch", "OpenCV", "Automation"]
     },
     {
       "name": "TypeScript",
       "category": "Languages",
       "icon": "typescript",
-      "level": 92,
+      "level": 90,
       "radarKey": "frontend",
-      "experience": "3+ yrs",
+      "experience": "Core",
       "tags": ["Next.js", "React", "Node.js", "Strict Typing"]
     },
     {
       "name": "JavaScript (ESNext)",
       "category": "Languages",
       "icon": "javascript",
-      "level": 96,
+      "level": 92,
       "radarKey": "frontend",
-      "experience": "5+ yrs",
+      "experience": "Core",
       "tags": ["Async/Await", "DOM", "Web APIs"]
     },
     {
-      "name": "C++",
-      "category": "Languages",
-      "icon": "cpp",
-      "level": 84,
-      "radarKey": "backend",
-      "experience": "2+ yrs",
-      "tags": ["DSA", "Embedded", "Performance"]
-    },
-    {
-      "name": "SQL & PostgreSQL",
+      "name": "SQL",
       "category": "Languages",
       "icon": "database",
       "level": 86,
-      "radarKey": "backend",
-      "experience": "3+ yrs",
-      "tags": ["Prisma", "Supabase", "Query Optimization"]
+      "radarKey": "data",
+      "experience": "Applied",
+      "tags": ["PostgreSQL", "SQLite", "Schema Design"]
     },
     {
-      "name": "Next.js 15 / App Router",
+      "name": "Next.js (App Router)",
       "category": "Frameworks",
       "icon": "nextjs",
-      "level": 95,
+      "level": 92,
       "radarKey": "frontend",
-      "experience": "3+ yrs",
-      "tags": ["SSR", "ISR", "Server Actions", "Turbopack"]
+      "experience": "Core",
+      "tags": ["SSR", "API Routes", "Full-Stack"]
     },
     {
-      "name": "React 19",
+      "name": "React",
       "category": "Frameworks",
       "icon": "react",
-      "level": 96,
+      "level": 93,
       "radarKey": "frontend",
-      "experience": "4+ yrs",
-      "tags": ["Hooks", "Custom Architecture", "Zustand"]
+      "experience": "Core",
+      "tags": ["Hooks", "Component Architecture", "UI Systems"]
+    },
+    {
+      "name": "Flutter",
+      "category": "Frameworks",
+      "icon": "nextjs",
+      "level": 82,
+      "radarKey": "frontend",
+      "experience": "Applied",
+      "tags": ["Cross-platform", "Mobile UI", "Dart"]
+    },
+    {
+      "name": "NestJS & Express",
+      "category": "Frameworks",
+      "icon": "server",
+      "level": 86,
+      "radarKey": "backend",
+      "experience": "Applied",
+      "tags": ["REST APIs", "Node.js", "Modular Services"]
     },
     {
       "name": "Tailwind CSS",
       "category": "Frameworks",
       "icon": "tailwind",
-      "level": 98,
+      "level": 94,
       "radarKey": "frontend",
-      "experience": "4+ yrs",
+      "experience": "Core",
       "tags": ["v4", "Design Systems", "Responsive UI"]
-    },
-    {
-      "name": "Framer Motion",
-      "category": "Frameworks",
-      "icon": "motion",
-      "level": 92,
-      "radarKey": "frontend",
-      "experience": "3+ yrs",
-      "tags": ["Layout Animations", "Gestures", "Scroll Springs"]
-    },
-    {
-      "name": "FastAPI & Express",
-      "category": "Frameworks",
-      "icon": "server",
-      "level": 88,
-      "radarKey": "backend",
-      "experience": "3+ yrs",
-      "tags": ["REST APIs", "Pydantic", "Microservices"]
     },
     {
       "name": "PyTorch",
       "category": "AI/ML",
       "icon": "pytorch",
-      "level": 92,
+      "level": 88,
       "radarKey": "aiml",
-      "experience": "2+ yrs",
-      "tags": ["CNNs", "Transformers", "Model Training"]
+      "experience": "Applied",
+      "tags": ["Deep Learning", "CNNs", "Model Training"]
     },
     {
       "name": "OpenCV",
       "category": "AI/ML",
       "icon": "opencv",
-      "level": 94,
-      "radarKey": "vision",
-      "experience": "3+ yrs",
-      "tags": ["Object Tracking", "Image Processing", "Feature Extraction"]
-    },
-    {
-      "name": "TensorFlow / Keras",
-      "category": "AI/ML",
-      "icon": "tensorflow",
-      "level": 86,
-      "radarKey": "aiml",
-      "experience": "2+ yrs",
-      "tags": ["Deep Learning", "Transfer Learning"]
-    },
-    {
-      "name": "YOLO (v8 / v11)",
-      "category": "AI/ML",
-      "icon": "yolo",
       "level": 90,
       "radarKey": "vision",
-      "experience": "2+ yrs",
-      "tags": ["Real-time Detection", "Edge Inference"]
+      "experience": "Applied",
+      "tags": ["Image Processing", "Face Recognition", "Tracking"]
     },
     {
-      "name": "Hugging Face & LLMs",
+      "name": "Computer Vision",
+      "category": "AI/ML",
+      "icon": "yolo",
+      "level": 89,
+      "radarKey": "vision",
+      "experience": "Applied",
+      "tags": ["Detection", "Feature Extraction", "Inference"]
+    },
+    {
+      "name": "AI Integration",
       "category": "AI/ML",
       "icon": "brain",
-      "level": 89,
+      "level": 88,
       "radarKey": "aiml",
-      "experience": "2+ yrs",
-      "tags": ["RAG", "Embeddings", "Fine-Tuning"]
+      "experience": "Applied",
+      "tags": ["Intelligent Apps", "Workflows", "APIs"]
+    },
+    {
+      "name": "PostgreSQL & Redis",
+      "category": "Data & Cloud",
+      "icon": "database",
+      "level": 86,
+      "radarKey": "data",
+      "experience": "Applied",
+      "tags": ["Prisma ORM", "SQLite", "Caching"]
+    },
+    {
+      "name": "Oracle Cloud & Vercel",
+      "category": "Data & Cloud",
+      "icon": "cloud",
+      "level": 84,
+      "radarKey": "devops",
+      "experience": "Applied",
+      "tags": ["Instabox.sh", "Supabase", "Deployment"]
+    },
+    {
+      "name": "Power BI & Tableau",
+      "category": "Data & Cloud",
+      "icon": "server",
+      "level": 82,
+      "radarKey": "data",
+      "experience": "Applied",
+      "tags": ["Data Analysis", "Visualization", "Dashboards"]
     },
     {
       "name": "Git & GitHub",
       "category": "Tools",
       "icon": "github",
-      "level": 95,
-      "radarKey": "backend",
-      "experience": "5+ yrs",
-      "tags": ["CI/CD", "Actions", "Monorepos"]
+      "level": 92,
+      "radarKey": "devops",
+      "experience": "Core",
+      "tags": ["Version Control", "Branching", "CI/CD"]
     },
     {
-      "name": "Docker & Containers",
+      "name": "Docker & Linux",
       "category": "Tools",
       "icon": "docker",
-      "level": 85,
-      "radarKey": "backend",
-      "experience": "2+ yrs",
-      "tags": ["Containerization", "Multi-stage builds"]
+      "level": 84,
+      "radarKey": "devops",
+      "experience": "Applied",
+      "tags": ["Containers", "Server Admin", "Bash"]
     },
     {
-      "name": "Vercel & Supabase",
-      "category": "Tools",
-      "icon": "cloud",
-      "level": 92,
-      "radarKey": "backend",
-      "experience": "3+ yrs",
-      "tags": ["Edge Functions", "Postgres", "Auth"]
-    },
-    {
-      "name": "Linux / Bash",
+      "name": "VS Code & Android Studio",
       "category": "Tools",
       "icon": "terminal",
       "level": 90,
-      "radarKey": "backend",
-      "experience": "4+ yrs",
-      "tags": ["Shell Scripting", "Server Config", "Zsh"]
-    },
-    {
-      "name": "DaVinci Resolve Studio",
-      "category": "Creative Tools",
-      "icon": "resolve",
-      "level": 98,
-      "radarKey": "post",
-      "experience": "7+ yrs",
-      "tags": ["Color Grading", "Fusion VFX", "Fairlight", "ACES/Log"]
-    },
-    {
-      "name": "Adobe Premiere Pro",
-      "category": "Creative Tools",
-      "icon": "premiere",
-      "level": 96,
-      "radarKey": "cinema",
-      "experience": "10 yrs",
-      "tags": ["Narrative Editing", "Multicam", "Sound Design"]
-    },
-    {
-      "name": "Adobe After Effects",
-      "category": "Creative Tools",
-      "icon": "aftereffects",
-      "level": 90,
-      "radarKey": "post",
-      "experience": "6+ yrs",
-      "tags": ["Motion Graphics", "Rotoscoping", "Trackers"]
-    },
-    {
-      "name": "Adobe Lightroom Classic",
-      "category": "Creative Tools",
-      "icon": "lightroom",
-      "level": 98,
-      "radarKey": "cinema",
-      "experience": "10 yrs",
-      "tags": ["Raw Processing", "Custom Color Presets", "Batch Workflows"]
-    },
-    {
-      "name": "Sony FX3 / A7IV System",
-      "category": "Creative Tools",
-      "icon": "camera",
-      "level": 99,
-      "radarKey": "cinema",
-      "experience": "10 yrs",
-      "tags": ["S-Log3 Cine", "4K 120p", "G-Master Prime Lenses"]
-    },
-    {
-      "name": "DJI Drones & Gimbals",
-      "category": "Creative Tools",
-      "icon": "drone",
-      "level": 94,
-      "radarKey": "cinema",
-      "experience": "6+ yrs",
-      "tags": ["Aerial Cinematography", "RS3 Pro Gimbal Tracking"]
+      "radarKey": "devops",
+      "experience": "Core",
+      "tags": ["pnpm", "Debugging", "Dev Workflows"]
     }
   ]
 }

@@ -1,15 +1,12 @@
 import React from 'react';
 import {
   Brain,
-  Camera,
   Cloud,
   Code2,
   Cpu,
   Database,
   Eye,
-  Film,
   Layers,
-  Palette,
   Server,
   Sparkles,
   Terminal,
@@ -42,9 +39,6 @@ export function TechIcon({
   if (key.includes('opencv') || key.includes('yolo')) return <Eye className={`${className} text-cyan-300`} />;
   if (key.includes('docker') || key.includes('cloud')) return <Cloud className={`${className} text-sky-400`} />;
   if (key.includes('terminal') || key.includes('bash')) return <Terminal className={`${className} text-emerald-300`} />;
-  if (key.includes('resolve') || key.includes('lightroom')) return <Palette className={`${className} text-amber-400`} />;
-  if (key.includes('premiere') || key.includes('aftereffects')) return <Film className={`${className} text-violet-400`} />;
-  if (key.includes('camera') || key.includes('drone')) return <Camera className={`${className} text-zinc-200`} />;
   return <Cpu className={`${className} text-cyan-400`} />;
 }
 

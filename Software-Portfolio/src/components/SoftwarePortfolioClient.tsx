@@ -45,7 +45,7 @@ export default function SoftwarePortfolioClient({
 }: SoftwarePortfolioClientProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'techniquesmr@gmail.com';
+  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'shajithtt786@gmail.com';
   const githubUrl = process.env.NEXT_PUBLIC_GITHUB_URL || 'https://github.com/mrtechniques';
 
   return (
@@ -253,11 +253,21 @@ export default function SoftwarePortfolioClient({
               </h2>
             </div>
 
-            <div className="rounded-2xl border border-dashed border-white/15 bg-zinc-950/60 p-6 sm:p-8 text-sm text-zinc-400 space-y-2">
-              <p className="text-zinc-200 font-medium">Editable Experience Log</p>
-              <p>
-                Add verified internships, open-source contributions, hackathons, and technical club roles here. No unverified employment records are fabricated.
-              </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              {[
+                { role: 'PR and Marketing Head', org: 'Matrix Fusion 4.0' },
+                { role: 'Joint Secretary', org: 'Yenartificia' },
+                { role: 'Member', org: 'IEEE Mangalore Subsection' },
+                { role: 'Member', org: 'JCI Vengara' },
+              ].map((item) => (
+                <div
+                  key={`${item.org}-${item.role}`}
+                  className="rounded-2xl border border-white/[0.08] bg-zinc-950/70 p-6 space-y-1"
+                >
+                  <div className="font-display font-bold text-lg text-white">{item.org}</div>
+                  <div className="font-mono text-xs text-cyan-300">{item.role}</div>
+                </div>
+              ))}
             </div>
           </div>
         </section>
@@ -281,7 +291,7 @@ export default function SoftwarePortfolioClient({
                   Bachelor of Engineering — Artificial Intelligence &amp; Machine Learning
                 </h3>
                 <p className="text-sm text-zinc-400">
-                  [Institution name, location, and graduation year — update with your exact academic details]
+                  Yenepoya Institute of Technology · Visvesvaraya Technological University (VTU)
                 </p>
               </div>
               <span className="px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 font-mono text-[11px] w-fit shrink-0">
