@@ -33,7 +33,9 @@ next-env.d.ts
 shared-cms/uploads/
 shared-cms/versions/
 data/backups/
+data/drive-tokens*.json
 **/data/backups/
+**/data/drive-tokens*.json
 *.tmp
 
 # Logs

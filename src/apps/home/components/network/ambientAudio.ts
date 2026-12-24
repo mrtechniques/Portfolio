@@ -167,7 +167,7 @@ class AmbientAudioEngine {
         void ctx.resume();
       }
       this.masterGain.gain.cancelScheduledValues(ctx.currentTime);
-      this.masterGain.gain.exponentialRampToValueAtTime(0.075, ctx.currentTime + 0.9);
+      this.masterGain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + 0.9);
       this.running = true;
       this.startMelodyLoop();
       return true;
@@ -204,7 +204,7 @@ class AmbientAudioEngine {
     try {
       const now = this.ctx.currentTime;
       const norm = Math.max(0, Math.min(1, (speedPxPerFrame - 1.2) / 28));
-      const targetGain = norm > 0.01 ? 0.0001 + norm * 0.085 : 0.0001;
+      const targetGain = norm > 0.01 ? 0.0001 + norm * 0.22 : 0.0001;
       const targetFreq = 190 + norm * 920;
       this.whooshGain.gain.setTargetAtTime(targetGain, now, 0.06);
       this.whooshFilter.frequency.setTargetAtTime(targetFreq, now, 0.07);
@@ -235,7 +235,7 @@ class AmbientAudioEngine {
       osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.16);
 
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.032, now + 0.025);
+      gain.gain.linearRampToValueAtTime(0.12, now + 0.025);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
 
       osc.connect(gain);
@@ -264,7 +264,7 @@ class AmbientAudioEngine {
       osc.frequency.setValueAtTime(880, now);
       osc.frequency.exponentialRampToValueAtTime(660, now + 0.055);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(0.015, now + 0.008);
+      gain.gain.linearRampToValueAtTime(0.055, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
       osc.connect(gain);
       gain.connect(this.ctx.destination);
@@ -290,7 +290,7 @@ class AmbientAudioEngine {
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(f, now + i * 0.04);
         gain.gain.setValueAtTime(0.0001, now + i * 0.04);
-        gain.gain.linearRampToValueAtTime(0.025, now + i * 0.04 + 0.02);
+        gain.gain.linearRampToValueAtTime(0.09, now + i * 0.04 + 0.02);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.04 + 0.42);
         osc.connect(gain);
         gain.connect(this.ctx.destination);

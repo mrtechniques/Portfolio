@@ -1,21 +1,46 @@
 import { NextRequest, NextResponse } from 'next/server';
+import crypto from 'crypto';
 import { getCentralSession } from '@home/lib/central/auth';
-async function getAdminSession() { const s = await getCentralSession(); return s ? { userId: 'central-owner', email: s.username + '@mrtechniques.local', name: s.username, role: s.role, exp: s.exp } : null; }
-import { readCmsDb, writeCmsDb, writeDriveTokens, appendAuditLog } from '@media/lib/admin/db';
+import { appendAuditLog } from '@home/lib/central/store';
+import {
+  DRIVE_OAUTH_STATE_COOKIE,
+  DRIVE_SCOPES,
+  getDriveRedirectUri,
+  readEncryptedDriveTokens,
+  saveEncryptedDriveTokens,
+} from '@media/lib/admin/driveClient';
+
+function clearState(res: NextResponse) {
+  res.cookies.set(DRIVE_OAUTH_STATE_COOKIE, '', { httpOnly: true, path: '/', maxAge: 0 });
+  return res;
+}
 
 export async function GET(req: NextRequest) {
-  const session = await getAdminSession();
+  const session = await getCentralSession();
   if (!session) {
-    return NextResponse.redirect(new URL('/admin/login', req.url));
+    return clearState(NextResponse.redirect(new URL('/admin', req.url)));
+  }
+
+  if (req.nextUrl.searchParams.get('error')) {
+    return clearState(NextResponse.redirect(new URL('/admin/media?drive_error=cancelled', req.url)));
   }
 
   const code = req.nextUrl.searchParams.get('code');
+  const queryState = req.nextUrl.searchParams.get('state') || '';
+  const cookieState = req.cookies.get(DRIVE_OAUTH_STATE_COOKIE)?.value || '';
+
+  const a = Buffer.from(queryState);
+  const b = Buffer.from(cookieState);
+  if (!code || !queryState || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return clearState(NextResponse.redirect(new URL('/admin/media?drive_error=state_mismatch', req.url)));
+  }
+
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const redirectUri = process.env.GOOGLE_REDIRECT_URI;
+  const redirectUri = getDriveRedirectUri(req.nextUrl.origin);
 
-  if (!code || !clientId || !clientSecret || !redirectUri) {
-    return NextResponse.redirect(new URL('/admin?tab=drive&error=oauth_config', req.url));
+  if (!clientId || !clientSecret) {
+    return clearState(NextResponse.redirect(new URL('/admin/media?drive_error=oauth_config', req.url)));
   }
 
   try {
@@ -32,13 +57,14 @@ export async function GET(req: NextRequest) {
     });
 
     if (!tokenRes.ok) {
-      return NextResponse.redirect(new URL('/admin?tab=drive&error=token_exchange', req.url));
+      return clearState(NextResponse.redirect(new URL('/admin/media?drive_error=token_exchange', req.url)));
     }
 
     const tokenData = (await tokenRes.json()) as {
       access_token: string;
       refresh_token?: string;
       expires_in: number;
+      scope?: string;
     };
 
     let email: string | undefined;
@@ -51,28 +77,30 @@ export async function GET(req: NextRequest) {
         email = info.email;
       }
     } catch {
-      // Optional user email lookup
+      // optional
     }
 
-    writeDriveTokens({
+    // Preserve previous refresh_token if Google omits it on reconnect
+    const prev = readEncryptedDriveTokens();
+    saveEncryptedDriveTokens({
       access_token: tokenData.access_token,
-      refresh_token: tokenData.refresh_token,
+      refresh_token: tokenData.refresh_token || prev?.refresh_token,
       expiry_date: Date.now() + tokenData.expires_in * 1000,
-      connectedEmail: email,
+      connectedEmail: email || prev?.connectedEmail,
+      scope: tokenData.scope || DRIVE_SCOPES,
+      updatedAt: new Date().toISOString(),
     });
 
-    const db = readCmsDb();
-    db.driveSettings.connectedEmail = email;
-    appendAuditLog(db, {
-      actorEmail: session.email,
-      action: 'drive.connected',
-      entityType: 'drive',
-      summary: `Connected Google Drive account${email ? ` (${email})` : ''}.`,
+    appendAuditLog({
+      actor: session.username,
+      role: session.role,
+      scope: 'media',
+      action: 'drive_connected',
+      summary: `Connected persistent Google Drive${email ? ` (${email})` : ''}`,
     });
-    writeCmsDb(db);
 
-    return NextResponse.redirect(new URL('/admin?tab=drive&connected=1', req.url));
+    return clearState(NextResponse.redirect(new URL('/admin/media?drive_connected=1', req.url)));
   } catch {
-    return NextResponse.redirect(new URL('/admin?tab=drive&error=callback_failed', req.url));
+    return clearState(NextResponse.redirect(new URL('/admin/media?drive_error=callback_failed', req.url)));
   }
 }

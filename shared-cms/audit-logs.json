@@ -1,5 +1,68 @@
 [
   {
+    "id": "log-1798089473462-f668",
+    "timestamp": "2026-12-24T05:17:53.462Z",
+    "actor": "admin",
+    "role": "owner",
+    "scope": "auth",
+    "action": "login_success",
+    "summary": "Signed into Centralized Admin Control Center"
+  },
+  {
+    "id": "log-1798089473295-deec",
+    "timestamp": "2026-12-24T05:17:53.295Z",
+    "actor": "admin",
+    "role": "owner",
+    "scope": "auth",
+    "action": "login_success",
+    "summary": "Signed into Centralized Admin Control Center"
+  },
+  {
+    "id": "log-1798089473103-b5f0",
+    "timestamp": "2026-12-24T05:17:53.104Z",
+    "actor": "admin",
+    "role": "owner",
+    "scope": "auth",
+    "action": "login_success",
+    "summary": "Signed into Centralized Admin Control Center"
+  },
+  {
+    "id": "log-1798089472903-ec52",
+    "timestamp": "2026-12-24T05:17:52.904Z",
+    "actor": "admin",
+    "role": "owner",
+    "scope": "auth",
+    "action": "login_success",
+    "summary": "Signed into Centralized Admin Control Center"
+  },
+  {
+    "id": "log-1798089472695-f726",
+    "timestamp": "2026-12-24T05:17:52.695Z",
+    "actor": "admin",
+    "role": "owner",
+    "scope": "auth",
+    "action": "login_success",
+    "summary": "Signed into Centralized Admin Control Center"
+  },
+  {
+    "id": "log-1798089471964-9f79",
+    "timestamp": "2026-12-24T05:17:51.964Z",
+    "actor": "admin",
+    "role": "owner",
+    "scope": "auth",
+    "action": "login_success",
+    "summary": "Signed into Centralized Admin Control Center"
+  },
+  {
+    "id": "log-1798089470421-b4d8",
+    "timestamp": "2026-12-24T05:17:50.421Z",
+    "actor": "admin",
+    "role": "owner",
+    "scope": "auth",
+    "action": "login_success",
+    "summary": "Signed into Centralized Admin Control Center"
+  },
+  {
     "id": "log-1798089261291-49da",
     "timestamp": "2026-12-24T05:14:21.291Z",
     "actor": "shajithtt786@gmail.com",

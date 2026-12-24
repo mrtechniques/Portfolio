@@ -1025,6 +1025,7 @@ interface DriveFile {
   name: string;
   mimeType: string;
   size?: string;
+  thumbnailLink?: string;
 }
 
 export function DriveManager({
@@ -1036,9 +1037,29 @@ export function DriveManager({
   onRefresh: () => Promise<void>;
   onToast: (msg: string, isError?: boolean) => void;
 }) {
+  const extendedStatus = status as (DrivePublicSettings & {
+    needsReconnect?: boolean;
+    rootConfigured?: boolean;
+    rootFolderId?: string | null;
+    reason?: string | null;
+  }) | null;
+
   const [files, setFiles] = useState<DriveFile[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [rootId, setRootId] = useState<string | null>(extendedStatus?.rootFolderId || null);
+  const [breadcrumbs, setBreadcrumbs] = useState<Array<{ id: string; name: string }>>([]);
+
+  const currentFolderId = breadcrumbs.length > 0 ? breadcrumbs[breadcrumbs.length - 1].id : rootId || '';
+
+  const formatBytes = (raw?: string) => {
+    const n = Number(raw);
+    if (!Number.isFinite(n) || n <= 0) return '—';
+    if (n < 1024) return `${n} B`;
+    if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+    return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+  };
 
   const handleConnect = async () => {
     const res = await fetch('/api/media-admin/drive/auth');
@@ -1050,19 +1071,120 @@ export function DriveManager({
     window.location.href = data.url;
   };
 
-  const handleBrowse = async (folderId = 'root') => {
+  const handleBrowse = async (folderId?: string, folderName?: string, resetCrumb = false) => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/media-admin/drive/files?folderId=${encodeURIComponent(folderId)}`);
+      const qs = folderId ? `?folderId=${encodeURIComponent(folderId)}` : '';
+      const res = await fetch(`/api/media-admin/drive/files${qs}`);
       const data = await res.json();
       if (!res.ok) {
         onToast(data.error || 'Unable to list Drive files.', true);
+        if (data.needsReconnect) await onRefresh();
         return;
       }
       setFiles(data.files || []);
+      setSelected([]);
+      const resolvedRoot = data.rootFolderId || rootId;
+      setRootId(resolvedRoot);
+      const resolvedFolder = data.folderId || resolvedRoot;
+      if (resetCrumb || breadcrumbs.length === 0) {
+        setBreadcrumbs([{ id: resolvedFolder, name: 'Portfolio Root' }]);
+      } else if (folderId && folderName) {
+        setBreadcrumbs((prev) => {
+          const idx = prev.findIndex((c) => c.id === folderId);
+          return idx >= 0 ? prev.slice(0, idx + 1) : [...prev, { id: folderId, name: folderName }];
+        });
+      }
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCreateFolder = async () => {
+    const name = window.prompt('New folder name:');
+    if (!name || !name.trim()) return;
+    const res = await fetch('/api/media-admin/drive/files', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'mkdir', parentId: currentFolderId || undefined, name: name.trim() }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      onToast(data.error || 'Failed to create folder.', true);
+      return;
+    }
+    onToast(`Created folder "${name.trim()}".`);
+    await handleBrowse(currentFolderId || undefined);
+  };
+
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      if (currentFolderId) fd.append('folderId', currentFolderId);
+      const res = await fetch('/api/media-admin/drive/upload', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) {
+        onToast(data.error || 'Upload failed.', true);
+        return;
+      }
+      onToast(`Uploaded "${file.name}" to Google Drive.`);
+      await handleBrowse(currentFolderId || undefined);
+    } finally {
+      setUploading(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleRename = async (f: DriveFile) => {
+    const name = window.prompt('Rename item:', f.name);
+    if (!name || !name.trim() || name.trim() === f.name) return;
+    const res = await fetch('/api/media-admin/drive/files', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'rename', fileId: f.id, name: name.trim() }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      onToast(data.error || 'Rename failed.', true);
+      return;
+    }
+    onToast(`Renamed to "${name.trim()}".`);
+    await handleBrowse(currentFolderId || undefined);
+  };
+
+  const handleMove = async (f: DriveFile) => {
+    const targetFolderId = window.prompt('Enter destination folder ID (must be inside Portfolio Root):', currentFolderId);
+    if (!targetFolderId || !targetFolderId.trim()) return;
+    const res = await fetch('/api/media-admin/drive/files', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'move', fileId: f.id, targetFolderId: targetFolderId.trim() }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      onToast(data.error || 'Move failed.', true);
+      return;
+    }
+    onToast(`Moved "${f.name}".`);
+    await handleBrowse(currentFolderId || undefined);
+  };
+
+  const handleDelete = async (f: DriveFile) => {
+    if (!window.confirm(`Move "${f.name}" to Google Drive Trash?`)) return;
+    const res = await fetch(`/api/media-admin/drive/files?fileId=${encodeURIComponent(f.id)}`, {
+      method: 'DELETE',
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      onToast(data.error || 'Delete failed.', true);
+      return;
+    }
+    onToast(`Moved "${f.name}" to Trash.`);
+    await handleBrowse(currentFolderId || undefined);
   };
 
   const handleImport = async () => {
@@ -1084,49 +1206,79 @@ export function DriveManager({
   };
 
   const handleDisconnect = async () => {
-    if (!window.confirm('Disconnect Google Drive? Stored server-side tokens will be cleared.')) return;
+    if (!window.confirm('Disconnect Google Drive? Stored encrypted server-side tokens will be cleared.')) return;
     await fetch('/api/media-admin/drive/disconnect', { method: 'POST' });
     setFiles([]);
+    setBreadcrumbs([]);
     onToast('Google Drive disconnected.');
     await onRefresh();
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-5xl">
       <div>
         <h1 className="font-display text-3xl text-white">Google Drive</h1>
         <p className="text-xs text-zinc-400 mt-1">
-          Optional integration — tokens stay strictly server-side in <code className="text-zinc-300">data/drive-tokens.json</code>.
+          Persistent OAuth connection encrypted at rest (AES-256-GCM). Access is restricted server-side to{' '}
+          <code className="text-zinc-300">GOOGLE_DRIVE_ROOT_FOLDER_ID</code> and its subfolders.
         </p>
       </div>
 
       <div className="rounded-xl border border-white/10 bg-zinc-950 p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <HardDrive className="w-5 h-5 text-zinc-300" />
+            <HardDrive className={`w-5 h-5 ${status?.connected ? 'text-emerald-400' : extendedStatus?.needsReconnect ? 'text-amber-400' : 'text-zinc-400'}`} />
             <div>
               <div className="text-sm font-medium text-white">
-                {status?.connected ? `Connected${status.connectedEmail ? ` (${status.connectedEmail})` : ''}` : 'Not Connected'}
+                {status?.connected
+                  ? `Connected${status.connectedEmail ? ` (${status.connectedEmail})` : ''}`
+                  : extendedStatus?.needsReconnect
+                  ? 'Reconnect Required (Token Expired or Revoked)'
+                  : 'Not Connected'}
               </div>
               <div className="text-[11px] text-zinc-500">
-                {status?.configured ? 'OAuth credentials detected on server' : 'Missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET / GOOGLE_REDIRECT_URI'}
+                {status?.configured
+                  ? extendedStatus?.rootConfigured === false
+                    ? 'Missing GOOGLE_DRIVE_ROOT_FOLDER_ID in .env.local'
+                    : 'OAuth credentials ready · auto-refresh enabled'
+                  : 'Missing GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET in .env.local'}
               </div>
             </div>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             {status?.connected ? (
               <>
-                <button type="button" onClick={() => handleBrowse('root')} className="px-4 py-2 rounded-lg bg-[#f4f1ea] text-[#08080b] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
-                  <RefreshCw className="w-3.5 h-3.5" /> Browse Root
+                <button
+                  type="button"
+                  onClick={() => void handleBrowse(undefined, 'Portfolio Root', true)}
+                  className="px-3.5 py-2 rounded-lg bg-[#f4f1ea] text-[#08080b] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> Browse Portfolio Folder
                 </button>
-                <button type="button" onClick={handleDisconnect} className="px-4 py-2 rounded-lg border border-rose-500/30 text-rose-300 text-xs cursor-pointer">
+                <button
+                  type="button"
+                  onClick={handleConnect}
+                  className="px-3.5 py-2 rounded-lg border border-white/15 text-zinc-200 hover:text-white text-xs cursor-pointer"
+                >
+                  Reconnect
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDisconnect}
+                  className="px-3.5 py-2 rounded-lg border border-rose-500/30 text-rose-300 text-xs cursor-pointer"
+                >
                   Disconnect
                 </button>
               </>
             ) : (
-              <button type="button" onClick={handleConnect} className="px-4 py-2 rounded-lg bg-[#f4f1ea] text-[#08080b] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5">
-                <ExternalLink className="w-3.5 h-3.5" /> Connect Google Drive
+              <button
+                type="button"
+                onClick={handleConnect}
+                className="px-4 py-2 rounded-lg bg-[#f4f1ea] text-[#08080b] text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                {extendedStatus?.needsReconnect ? 'Reconnect Google Drive' : 'Connect Google Drive'}
               </button>
             )}
           </div>
@@ -1134,44 +1286,141 @@ export function DriveManager({
 
         {!status?.configured && (
           <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200 space-y-1">
-            <p className="font-medium">Server setup required for OAuth:</p>
+            <p className="font-medium">Server setup required for persistent Drive OAuth:</p>
             <p className="text-amber-200/80">
-              Add <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>, and <code>GOOGLE_REDIRECT_URI</code> (pointing to <code>/api/media-admin/drive/callback</code>) in <code>.env.local</code>. Direct file uploads continue working normally without Drive.
+              Add <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>, and{' '}
+              <code>GOOGLE_DRIVE_ROOT_FOLDER_ID</code> in <code>.env.local</code>. Redirect URI:{' '}
+              <code>/api/media-admin/drive/callback</code>.
             </p>
           </div>
         )}
       </div>
 
-      {files.length > 0 && (
-        <div className="rounded-xl border border-white/10 bg-zinc-950 p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-400">{loading ? 'Loading...' : `${files.length} items`}</span>
-            <button type="button" onClick={handleImport} disabled={selected.length === 0} className="px-3.5 py-1.5 rounded-lg bg-emerald-500 text-black text-xs font-semibold disabled:opacity-40 cursor-pointer">
-              Import Selected ({selected.length}) as Draft
-            </button>
+      {breadcrumbs.length > 0 && (
+        <div className="rounded-xl border border-white/10 bg-zinc-950 p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              {breadcrumbs.map((crumb, idx) => (
+                <React.Fragment key={crumb.id}>
+                  {idx > 0 && <span className="text-zinc-600">/</span>}
+                  <button
+                    type="button"
+                    onClick={() => void handleBrowse(crumb.id, crumb.name)}
+                    className={`cursor-pointer ${
+                      idx === breadcrumbs.length - 1 ? 'text-white font-medium' : 'text-zinc-400 hover:text-white'
+                    }`}
+                  >
+                    {crumb.name}
+                  </button>
+                </React.Fragment>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCreateFolder}
+                className="px-3 py-1.5 rounded-lg border border-white/15 text-xs text-zinc-200 hover:text-white cursor-pointer"
+              >
+                + New Folder
+              </button>
+              <label className="px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/35 text-xs text-cyan-200 cursor-pointer">
+                {uploading ? 'Uploading...' : 'Upload File'}
+                <input type="file" className="hidden" onChange={handleUpload} disabled={uploading} />
+              </label>
+              <button
+                type="button"
+                onClick={handleImport}
+                disabled={selected.length === 0}
+                className="px-3 py-1.5 rounded-lg bg-emerald-500 text-black text-xs font-semibold disabled:opacity-40 cursor-pointer"
+              >
+                Import ({selected.length})
+              </button>
+            </div>
           </div>
-          <div className="divide-y divide-white/[0.06] text-xs">
-            {files.map((f) => {
-              const isFolder = f.mimeType === 'application/vnd.google-apps.folder';
-              return (
-                <div key={f.id} className="flex items-center justify-between py-2.5 gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    {!isFolder ? (
-                      <input type="checkbox" checked={selected.includes(f.id)} onChange={() => setSelected((p) => p.includes(f.id) ? p.filter((x) => x !== f.id) : [...p, f.id])} />
-                    ) : (
-                      <Folder className="w-4 h-4 text-amber-400 shrink-0" />
-                    )}
-                    <span className="truncate text-zinc-200">{f.name}</span>
+
+          <div className="text-[11px] text-zinc-500">
+            {loading ? 'Loading...' : `${files.length} items in this folder`}
+          </div>
+
+          {files.length === 0 && !loading ? (
+            <div className="text-xs text-zinc-500 py-6 text-center">Folder is empty.</div>
+          ) : (
+            <div className="divide-y divide-white/[0.06] text-xs">
+              {files.map((f) => {
+                const isFolder = f.mimeType === 'application/vnd.google-apps.folder';
+                return (
+                  <div key={f.id} className="flex flex-wrap items-center justify-between py-2.5 gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      {!isFolder ? (
+                        <input
+                          type="checkbox"
+                          checked={selected.includes(f.id)}
+                          onChange={() =>
+                            setSelected((p) => (p.includes(f.id) ? p.filter((x) => x !== f.id) : [...p, f.id]))
+                          }
+                        />
+                      ) : (
+                        <Folder className="w-4 h-4 text-amber-400 shrink-0" />
+                      )}
+                      {f.thumbnailLink && !isFolder && (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={f.thumbnailLink}
+                          alt={f.name}
+                          className="w-8 h-8 rounded object-cover border border-white/10 shrink-0"
+                        />
+                      )}
+                      <span className="truncate text-zinc-200">{f.name}</span>
+                    </div>
+
+                    <div className="flex items-center gap-3 text-[11px] shrink-0">
+                      <span className="text-zinc-500 hidden sm:inline">
+                        {isFolder ? 'folder' : `${f.mimeType.split('/')[0]} · ${formatBytes(f.size)}`}
+                      </span>
+                      {isFolder ? (
+                        <button
+                          type="button"
+                          onClick={() => void handleBrowse(f.id, f.name)}
+                          className="text-cyan-300 hover:text-white cursor-pointer"
+                        >
+                          Open →
+                        </button>
+                      ) : (
+                        <a
+                          href={`/api/media-admin/drive/download?fileId=${encodeURIComponent(f.id)}`}
+                          className="text-zinc-300 hover:text-white"
+                        >
+                          Download
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => void handleRename(f)}
+                        className="text-zinc-400 hover:text-white cursor-pointer"
+                      >
+                        Rename
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleMove(f)}
+                        className="text-zinc-400 hover:text-white cursor-pointer"
+                      >
+                        Move
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(f)}
+                        className="text-rose-400 hover:text-rose-300 cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </div>
                   </div>
-                  {isFolder ? (
-                    <button type="button" onClick={() => handleBrowse(f.id)} className="text-zinc-400 hover:text-white cursor-pointer">Open →</button>
-                  ) : (
-                    <span className="text-zinc-500 shrink-0">{f.mimeType.split('/')[0]}</span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
     </div>
