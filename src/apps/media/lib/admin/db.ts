@@ -10,9 +10,12 @@ import {
 import { SAMPLE_MEDIA_DATA } from '@media/lib/media/sample-data';
 import { hashPassword } from './auth';
 
+const IS_SERVERLESS = Boolean(process.env.VERCEL);
 const DB_DIR = path.join(process.cwd(), 'data');
 const DB_PATH = path.join(DB_DIR, 'cms-db.json');
-const DRIVE_TOKENS_PATH = path.join(DB_DIR, 'drive-tokens.json');
+const RUNTIME_DB_DIR = IS_SERVERLESS ? '/tmp/mr-media' : DB_DIR;
+const RUNTIME_DB_PATH = path.join(RUNTIME_DB_DIR, 'cms-db.json');
+const DRIVE_TOKENS_PATH = path.join(RUNTIME_DB_DIR, 'drive-tokens.json');
 
 function ensureDir(dir: string) {
   if (!fs.existsSync(dir)) {
@@ -111,21 +114,19 @@ function createInitialSeed(): CmsDatabase {
 }
 
 export function readCmsDb(): CmsDatabase {
-  ensureDir(DB_DIR);
-  if (!fs.existsSync(DB_PATH)) {
-    const seed = createInitialSeed();
-    writeCmsDb(seed);
-    return seed;
+  const sourcePath = fs.existsSync(RUNTIME_DB_PATH) ? RUNTIME_DB_PATH : DB_PATH;
+  if (!fs.existsSync(sourcePath)) {
+    return createInitialSeed();
   }
-  const raw = fs.readFileSync(DB_PATH, 'utf-8');
+  const raw = fs.readFileSync(sourcePath, 'utf-8');
   return JSON.parse(raw) as CmsDatabase;
 }
 
 export function writeCmsDb(db: CmsDatabase): void {
-  ensureDir(DB_DIR);
-  const tmpPath = `${DB_PATH}.${process.pid}.${Date.now()}.tmp`;
+  ensureDir(RUNTIME_DB_DIR);
+  const tmpPath = `${RUNTIME_DB_PATH}.${process.pid}.${Date.now()}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(db, null, 2), 'utf-8');
-  fs.renameSync(tmpPath, DB_PATH);
+  fs.renameSync(tmpPath, RUNTIME_DB_PATH);
 }
 
 export function appendAuditLog(
