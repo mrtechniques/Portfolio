@@ -3,13 +3,16 @@ import path from 'path';
 import { GraphDocument } from '@home/types/graph';
 import { createSeedGraph } from './seedData';
 
+const IS_SERVERLESS = Boolean(process.env.VERCEL);
 const DATA_DIR = path.join(process.cwd(), 'data');
 const GRAPH_FILE = path.join(DATA_DIR, 'network.json');
-const BACKUP_DIR = path.join(DATA_DIR, 'backups');
+const RUNTIME_DIR = IS_SERVERLESS ? '/tmp/mr-home' : DATA_DIR;
+const RUNTIME_GRAPH_FILE = path.join(RUNTIME_DIR, 'network.json');
+const BACKUP_DIR = path.join(RUNTIME_DIR, 'backups');
 
 function ensureDirs() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(RUNTIME_DIR)) {
+    fs.mkdirSync(RUNTIME_DIR, { recursive: true });
   }
   if (!fs.existsSync(BACKUP_DIR)) {
     fs.mkdirSync(BACKUP_DIR, { recursive: true });
@@ -18,18 +21,17 @@ function ensureDirs() {
 
 /**
  * Modular file-backed persistence layer.
- * Can later be swapped with PostgreSQL/Prisma without changing UI or API contracts.
+ * Uses bundled `data/network.json` on read-only serverless hosts (Vercel),
+ * writing runtime edits to `/tmp/mr-home`. Swap with Postgres/Prisma for persistent prod writes.
  */
 export function readGraph(): GraphDocument {
-  ensureDirs();
-  if (!fs.existsSync(GRAPH_FILE)) {
-    const seed = createSeedGraph();
-    fs.writeFileSync(GRAPH_FILE, JSON.stringify(seed, null, 2), 'utf-8');
-    return seed;
+  const sourceFile = fs.existsSync(RUNTIME_GRAPH_FILE) ? RUNTIME_GRAPH_FILE : GRAPH_FILE;
+  if (!fs.existsSync(sourceFile)) {
+    return createSeedGraph();
   }
 
   try {
-    const raw = fs.readFileSync(GRAPH_FILE, 'utf-8');
+    const raw = fs.readFileSync(sourceFile, 'utf-8');
     const parsed = JSON.parse(raw) as GraphDocument;
     if (!parsed || !Array.isArray(parsed.nodes) || !Array.isArray(parsed.edges)) {
       throw new Error('Malformed graph JSON');
@@ -44,10 +46,10 @@ export function readGraph(): GraphDocument {
 export function writeGraph(doc: GraphDocument, createBackup = true): GraphDocument {
   ensureDirs();
 
-  if (createBackup && fs.existsSync(GRAPH_FILE)) {
+  if (createBackup && fs.existsSync(RUNTIME_GRAPH_FILE)) {
     try {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-      fs.copyFileSync(GRAPH_FILE, path.join(BACKUP_DIR, `network-${stamp}.json`));
+      fs.copyFileSync(RUNTIME_GRAPH_FILE, path.join(BACKUP_DIR, `network-${stamp}.json`));
       // Keep last 15 backups
       const backups = fs
         .readdirSync(BACKUP_DIR)
@@ -69,9 +71,9 @@ export function writeGraph(doc: GraphDocument, createBackup = true): GraphDocume
   };
 
   // Atomic write via temp file rename
-  const tempPath = `${GRAPH_FILE}.tmp`;
+  const tempPath = `${RUNTIME_GRAPH_FILE}.tmp`;
   fs.writeFileSync(tempPath, JSON.stringify(nextDoc, null, 2), 'utf-8');
-  fs.renameSync(tempPath, GRAPH_FILE);
+  fs.renameSync(tempPath, RUNTIME_GRAPH_FILE);
   return nextDoc;
 }
 

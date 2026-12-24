@@ -1,0 +1,15 @@
+# Exclude archived standalone apps & large local files from Vercel deploy bundle
+Home/
+Software-Portfolio/
+Media-Portfolio/
+preserved-software-portfolio/
+docs/
+mmmm.zip
+.kilo/
+shared-cms/uploads/
+shared-cms/versions/
+data/backups/
+*.log
+.env
+.env.*
+!.env.example

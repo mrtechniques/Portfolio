@@ -106,6 +106,8 @@ export function verifyCsrfOrigin(req: NextRequest): boolean {
   }
 }
 
+export const OAUTH_STATE_COOKIE = 'mr_central_oauth_state';
+
 export function isGoogleOAuthConfigured(): boolean {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 }
@@ -116,6 +118,14 @@ export function getAllowedAdminEmails(): string[] {
     .split(',')
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean);
+}
+
+export function isEmailAllowedForAdmin(email: string): boolean {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return false;
+  const allowList = getAllowedAdminEmails();
+  if (allowList.length === 0) return false;
+  return allowList.includes(normalized);
 }
 
 export function safeCompare(a: string, b: string): boolean {

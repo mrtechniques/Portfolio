@@ -21,8 +21,11 @@ import {
 import { isGoogleOAuthConfigured } from './auth';
 
 const PORTFOLIO_ROOT = process.cwd();
+const IS_SERVERLESS = Boolean(process.env.VERCEL);
 export const SHARED_CMS_DIR = process.env.SHARED_CMS_DIR
   ? path.resolve(process.env.SHARED_CMS_DIR)
+  : IS_SERVERLESS
+  ? '/tmp/shared-cms'
   : path.join(PORTFOLIO_ROOT, 'shared-cms');
 
 const DRAFT_DIR = path.join(SHARED_CMS_DIR, 'draft');
