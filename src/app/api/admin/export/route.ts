@@ -1,11 +1,11 @@
 import { NextResponse } from 'next/server';
-import { isAuthenticated } from '@home/lib/auth';
+import { getCentralSession } from '@home/lib/central/auth';
 import { readGraph } from '@home/lib/graphStore';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const session = await isAuthenticated();
+  const session = await getCentralSession();
   if (!session) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
