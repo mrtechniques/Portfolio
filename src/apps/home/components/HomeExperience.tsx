@@ -144,10 +144,22 @@ export default function HomeExperience({ initialGraph }: HomeExperienceProps) {
 
   useEffect(() => {
     const id = requestAnimationFrame(() => runIntro(false));
+    const unlockAudio = () => {
+      if (!ambientAudio.wasMutedByUser() && !ambientAudio.isRunning()) {
+        const ok = ambientAudio.start(false);
+        if (ok) setSoundOn(true);
+      }
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+    };
+    window.addEventListener('pointerdown', unlockAudio, { once: true });
+    window.addEventListener('keydown', unlockAudio, { once: true });
     return () => {
       cancelAnimationFrame(id);
       stopIntroAnim();
-      ambientAudio.stop();
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
+      ambientAudio.stop(false);
     };
   }, [runIntro, stopIntroAnim]);
 

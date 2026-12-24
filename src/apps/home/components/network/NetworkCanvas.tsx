@@ -16,6 +16,32 @@ import {
   getEdgeControlPoint,
   stepNodePhysics,
 } from './galaxyEngine';
+import { ambientAudio } from './ambientAudio';
+
+interface Comet {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  length: number;
+  size: number;
+  alpha: number;
+  color: string;
+  cooldown: number;
+}
+
+interface Asteroid {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  angle: number;
+  rotSpeed: number;
+  depth: number;
+  verts: Array<{ a: number; r: number }>;
+  alpha: number;
+}
 
 interface NetworkCanvasProps {
   graph: GraphDocument;
@@ -192,6 +218,7 @@ export default function NetworkCanvas({
     const cam = camRef.current;
     const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, cam.targetZoom * zoomCommand.delta));
     cam.targetZoom = next;
+    ambientAudio.playZoom(zoomCommand.delta >= 1 ? 'in' : 'out');
   }, [zoomCommand]);
 
   // Main Canvas Engine: Galaxy + Physics + Boundaries + Cross-Connections + Camera
@@ -246,6 +273,51 @@ export default function NetworkCanvas({
     // Multi-layer Galaxy particle field & subtle nebula clouds
     const galaxy = createGalaxyState(isMobile, graphRef.current.visuals.particleDensity || 90);
     const spatialHash = new SpatialHash(110);
+
+    // Cinematic comets gliding diagonally behind the graph
+    const spawnComet = (staggerDelay = 0): Comet => {
+      const fromTop = Math.random() > 0.35;
+      const startX = fromTop ? width * (0.1 + Math.random() * 0.9) : width + 80;
+      const startY = fromTop ? -80 : height * (0.05 + Math.random() * 0.45);
+      const speed = 220 + Math.random() * 190;
+      const angle = (Math.PI * 0.72) + (Math.random() - 0.5) * 0.24; // diagonal down-left
+      const tints = ['186, 230, 253', '224, 242, 254', '196, 181, 253'];
+      return {
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        length: 110 + Math.random() * 110,
+        size: 1.5 + Math.random() * 1.4,
+        alpha: 0.45 + Math.random() * 0.38,
+        color: tints[Math.floor(Math.random() * tints.length)],
+        cooldown: staggerDelay,
+      };
+    };
+    const comets: Comet[] = [spawnComet(0.8), spawnComet(4.5), spawnComet(8.5)];
+
+    // Subtle drifting tumbling asteroids across background depth layers
+    const asteroidCount = isMobile ? 8 : 14;
+    const asteroids: Asteroid[] = Array.from({ length: asteroidCount }, () => {
+      const depth = 0.22 + Math.random() * 0.55;
+      const vertCount = 6 + Math.floor(Math.random() * 4);
+      const verts = Array.from({ length: vertCount }, (_, vi) => ({
+        a: (vi / vertCount) * Math.PI * 2,
+        r: 0.68 + Math.random() * 0.36,
+      }));
+      return {
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * (10 + depth * 18),
+        vy: (Math.random() - 0.5) * (7 + depth * 12),
+        radius: (3.2 + Math.random() * 5.8) * (0.65 + depth * 0.55),
+        angle: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.55,
+        depth,
+        verts,
+        alpha: 0.16 + depth * 0.26,
+      };
+    });
 
     // Reusable lookup maps/sets & smooth edge opacity buffer (zero per-frame allocations)
     const connectedSet = new Set<string>();
@@ -417,6 +489,7 @@ export default function NetworkCanvas({
       canvas.style.cursor = hit ? 'pointer' : 'grab';
       if (hit?.id !== hoveredRef.current) {
         onHoverRef.current(hit);
+        if (hit) ambientAudio.playHoverTick();
       }
       if (hit) {
         onHoverPosRef.current?.({ x: sx, y: sy });
@@ -433,6 +506,7 @@ export default function NetworkCanvas({
         const rect = canvas.getBoundingClientRect();
         const hit = findNodeAt(e.clientX - rect.left, e.clientY - rect.top);
         onSelectRef.current(hit);
+        if (hit) ambientAudio.playSelectChime();
         camRef.current.panVelX = 0;
         camRef.current.panVelY = 0;
       }
@@ -494,6 +568,7 @@ export default function NetworkCanvas({
       const zoomFactor = Math.exp(-deltaNorm * 0.0022);
       const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, cam.targetZoom * zoomFactor));
       cam.targetZoom = nextZoom;
+      ambientAudio.playZoom(zoomFactor >= 1 ? 'in' : 'out');
 
       // Keep world point locked directly beneath cursor
       const nextTargetX = beforeX - (sx - width / 2) / nextZoom;
@@ -558,11 +633,15 @@ export default function NetworkCanvas({
       cam.parallaxX += (targetParallaxX - cam.parallaxX) * 0.06;
       cam.parallaxY += (targetParallaxY - cam.parallaxY) * 0.06;
 
-      // Smooth camera damping
+      // Smooth camera damping + real-time side-to-side pan whoosh SFX
       const damp = reduced ? 1 : Math.max(0.05, Math.min(0.35, visuals.cameraDamping || 0.11));
+      const prevCamX = cam.x;
+      const prevCamY = cam.y;
       cam.x += (cam.targetX - cam.x) * damp;
       cam.y += (cam.targetY - cam.y) * damp;
       cam.zoom += (cam.targetZoom - cam.zoom) * damp;
+      const camMoveScreenSpeed = Math.hypot(cam.x - prevCamX, cam.y - prevCamY) * cam.zoom;
+      ambientAudio.updatePanWhoosh(camMoveScreenSpeed);
 
       // Decay cursor velocity each frame
       pointerVelX *= 0.84;
@@ -723,6 +802,87 @@ export default function NetworkCanvas({
         }
       }
 
+      // ─── LAYER 2B: Drifting tumbling asteroids ───
+      for (let i = 0; i < asteroids.length; i++) {
+        const ast = asteroids[i];
+        if (!reduced) {
+          ast.x += ast.vx * dt * speed;
+          ast.y += ast.vy * dt * speed;
+          ast.angle += ast.rotSpeed * dt * speed;
+          const pad = ast.radius * 3;
+          if (ast.x < -pad) ast.x = width + pad;
+          else if (ast.x > width + pad) ast.x = -pad;
+          if (ast.y < -pad) ast.y = height + pad;
+          else if (ast.y > height + pad) ast.y = -pad;
+        }
+        const ax = ((ast.x - cam.x * ast.depth * 0.09 - cam.parallaxX * 18 * ast.depth) % (width + 40) + (width + 40)) % (width + 40) - 20;
+        const ay = ((ast.y - cam.y * ast.depth * 0.09 - cam.parallaxY * 14 * ast.depth) % (height + 40) + (height + 40)) % (height + 40) - 20;
+
+        ctx.save();
+        ctx.translate(ax, ay);
+        ctx.rotate(ast.angle);
+        ctx.beginPath();
+        for (let vi = 0; vi < ast.verts.length; vi++) {
+          const v = ast.verts[vi];
+          const px = Math.cos(v.a) * ast.radius * v.r;
+          const py = Math.sin(v.a) * ast.radius * v.r;
+          if (vi === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = `rgba(30, 41, 66, ${ast.alpha * galaxyReveal})`;
+        ctx.fill();
+        ctx.strokeStyle = `rgba(148, 197, 255, ${ast.alpha * 0.45 * galaxyReveal})`;
+        ctx.lineWidth = 0.7;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ─── LAYER 2C: Cinematic comets with glowing tapered tails ───
+      if (!reduced) {
+        for (let i = 0; i < comets.length; i++) {
+          const c = comets[i];
+          if (c.cooldown > 0) {
+            c.cooldown -= dt * speed;
+            continue;
+          }
+          c.x += c.vx * dt * speed;
+          c.y += c.vy * dt * speed;
+
+          const spd = Math.hypot(c.vx, c.vy) || 1;
+          const tx = c.x - (c.vx / spd) * c.length;
+          const ty = c.y - (c.vy / spd) * c.length;
+
+          const tailGrad = ctx.createLinearGradient(c.x, c.y, tx, ty);
+          tailGrad.addColorStop(0, `rgba(${c.color}, ${c.alpha * galaxyReveal})`);
+          tailGrad.addColorStop(0.28, `rgba(${c.color}, ${c.alpha * 0.35 * galaxyReveal})`);
+          tailGrad.addColorStop(1, `rgba(${c.color}, 0)`);
+
+          ctx.strokeStyle = tailGrad;
+          ctx.lineWidth = c.size * 1.4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(c.x, c.y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+
+          // Bright icy head glow
+          const headGrad = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, c.size * 5.2);
+          headGrad.addColorStop(0, `rgba(255, 255, 255, ${c.alpha * galaxyReveal})`);
+          headGrad.addColorStop(0.4, `rgba(${c.color}, ${c.alpha * 0.45 * galaxyReveal})`);
+          headGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = headGrad;
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.size * 5.2, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Respawn off-screen with random stagger
+          if (c.x < -c.length - 120 || c.y > height + c.length + 120) {
+            comets[i] = spawnComet(2.5 + Math.random() * 6.5);
+          }
+        }
+      }
+
       // ─── WORLD CAMERA TRANSFORM ───
       const introZoomScale = introP < 1 ? 0.8 + 0.2 * (1 - Math.pow(1 - introP, 3)) : 1;
       const activeZoom = cam.zoom * introZoomScale;
@@ -733,30 +893,7 @@ export default function NetworkCanvas({
       ctx.scale(activeZoom, activeZoom);
       ctx.translate(-(cam.x + worldParallaxX), -(cam.y + worldParallaxY));
 
-      // Ultra-subtle architectural coordinate grid framed to world bounds
-      const gridAlpha = Math.max(0, (introP - 0.18) / 0.82);
-      if (gridAlpha > 0.02) {
-        const step = 120;
-        const left = Math.max(bounds.minX - 240, Math.floor((cam.x - width / (2 * activeZoom)) / step) * step);
-        const right = Math.min(bounds.maxX + 240, cam.x + width / (2 * activeZoom) + step);
-        const top = Math.max(bounds.minY - 240, Math.floor((cam.y - height / (2 * activeZoom)) / step) * step);
-        const bottom = Math.min(bounds.maxY + 240, cam.y + height / (2 * activeZoom) + step);
-
-        ctx.strokeStyle = visuals.gridColor || 'rgba(96, 165, 250, 0.05)';
-        ctx.globalAlpha = gridAlpha * 0.45;
-        ctx.lineWidth = 1 / activeZoom;
-        ctx.beginPath();
-        for (let gx = left; gx <= right; gx += step) {
-          ctx.moveTo(gx, top);
-          ctx.lineTo(gx, bottom);
-        }
-        for (let gy = top; gy <= bottom; gy += step) {
-          ctx.moveTo(left, gy);
-          ctx.lineTo(right, gy);
-        }
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
+      // Background grid removed for clean cinematic galaxy atmosphere
 
       // Soft cursor physical interaction aura inside world space
       if (pointerActive && introP > 0.72 && !isDragging && !reduced) {

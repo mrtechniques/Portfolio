@@ -1,5 +1,14 @@
 [
   {
+    "id": "log-1798089261291-49da",
+    "timestamp": "2026-12-24T05:14:21.291Z",
+    "actor": "shajithtt786@gmail.com",
+    "role": "owner",
+    "scope": "auth",
+    "action": "oauth_login",
+    "summary": "Admin signed in via Google OAuth (shajithtt786@gmail.com)"
+  },
+  {
     "id": "log-1798089038346-6ba9",
     "timestamp": "2026-12-24T05:10:38.346Z",
     "actor": "ttshajith@gmail.com",
