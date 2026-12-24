@@ -102,9 +102,10 @@ export async function GET(req: NextRequest) {
         action: 'oauth_denied',
         summary: `Blocked unauthorized Google Sign-In attempt (${email || 'missing email'})`,
       });
-      return clearStateCookie(
-        NextResponse.redirect(new URL('/admin?error=unauthorized_account', req.url))
-      );
+      const deniedUrl = new URL('/admin', req.url);
+      deniedUrl.searchParams.set('error', 'unauthorized_account');
+      if (email) deniedUrl.searchParams.set('email', email);
+      return clearStateCookie(NextResponse.redirect(deniedUrl));
     }
 
     appendAuditLog({

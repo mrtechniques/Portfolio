@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "id": "log-1798089038346-6ba9",
+    "timestamp": "2026-12-24T05:10:38.346Z",
+    "actor": "ttshajith@gmail.com",
+    "role": "editor",
+    "scope": "auth",
+    "action": "oauth_denied",
+    "summary": "Blocked unauthorized Google Sign-In attempt (ttshajith@gmail.com)"
+  },
+  {
+    "id": "log-1798086997014-2c49",
+    "timestamp": "2026-12-24T04:36:37.014Z",
+    "actor": "shajithtt786@gmail.com",
+    "role": "owner",
+    "scope": "auth",
+    "action": "oauth_login",
+    "summary": "Admin signed in via Google OAuth (shajithtt786@gmail.com)"
+  }
+]

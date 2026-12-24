@@ -49,7 +49,14 @@ export default function UnifiedAdminLogin() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const errKey = params.get('error');
-    if (errKey && OAUTH_ERRORS[errKey]) {
+    const deniedEmail = params.get('email');
+    if (errKey === 'unauthorized_account') {
+      setError(
+        deniedEmail
+          ? `Access denied: "${deniedEmail}" is not authorized to access MR TECHNIQUES Admin. Please sign in with an approved Google account.`
+          : 'Access denied: this Google account is not authorized to access MR TECHNIQUES Admin. Please sign in with an approved account.'
+      );
+    } else if (errKey && OAUTH_ERRORS[errKey]) {
       setError(OAUTH_ERRORS[errKey]);
     }
     fetch('/api/admin/oauth/status')
@@ -98,7 +105,10 @@ export default function UnifiedAdminLogin() {
         </div>
 
         {error && (
-          <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200 leading-relaxed">
+          <div
+            role="alert"
+            className="rounded-lg border border-rose-500/60 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-100 leading-relaxed"
+          >
             {error}
           </div>
         )}
