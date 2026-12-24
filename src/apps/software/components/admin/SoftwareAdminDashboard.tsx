@@ -131,7 +131,7 @@ export default function SoftwareAdminDashboard({
         setLoginErr(err.error || 'Invalid credentials');
         return;
       }
-      const dataRes = await fetch('/api/admin/cms');
+      const dataRes = await fetch('/api/software-admin/cms');
       if (dataRes.ok) setCms(await dataRes.json());
       setUsername(loginUser);
       setAuth(true);
@@ -153,7 +153,7 @@ export default function SoftwareAdminDashboard({
     if (!cms) return;
     setBusy(true);
     try {
-      const res = await fetch('/api/admin/cms', {
+      const res = await fetch('/api/software-admin/cms', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(cms),
@@ -176,7 +176,7 @@ export default function SoftwareAdminDashboard({
     if (!file) return;
     try {
       const parsed = JSON.parse(await file.text()) as SoftwareCmsDocument;
-      const res = await fetch('/api/admin/import', {
+      const res = await fetch('/api/software-admin/import', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(parsed),
@@ -198,7 +198,7 @@ export default function SoftwareAdminDashboard({
 
   const handleReset = async () => {
     if (!confirm('Reset all CMS data to defaults? A backup is saved automatically.')) return;
-    const res = await fetch('/api/admin/reset', { method: 'POST' });
+    const res = await fetch('/api/software-admin/reset', { method: 'POST' });
     if (res.ok) {
       const payload = (await res.json()) as { data: SoftwareCmsDocument };
       setCms(payload.data);
@@ -213,7 +213,7 @@ export default function SoftwareAdminDashboard({
     if (!file || !editingProjectId) return;
     const fd = new FormData();
     fd.append('file', file);
-    const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+    const res = await fetch('/api/software-admin/upload', { method: 'POST', body: fd });
     if (res.ok) {
       const payload = (await res.json()) as { url: string };
       patchCms((prev) => ({
@@ -386,7 +386,7 @@ export default function SoftwareAdminDashboard({
             </button>
             <button
               type="button"
-              onClick={() => window.open('/api/admin/export', '_blank')}
+              onClick={() => window.open('/api/software-admin/export', '_blank')}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-white/15 text-zinc-300 hover:text-white cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" /> Export

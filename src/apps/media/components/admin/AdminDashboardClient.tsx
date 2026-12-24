@@ -95,14 +95,14 @@ export default function AdminDashboardClient({
 
   const refreshAll = useCallback(async () => {
     const [dRes, pRes, vRes, rRes, eRes, cRes, drvRes, lRes] = await Promise.all([
-      fetch('/api/admin/dashboard'),
-      fetch('/api/admin/photos'),
-      fetch('/api/admin/videos'),
-      fetch('/api/admin/reels'),
-      fetch('/api/admin/events'),
-      fetch('/api/admin/content'),
-      fetch('/api/admin/drive/status'),
-      fetch('/api/admin/logs'),
+      fetch('/api/media-admin/dashboard'),
+      fetch('/api/media-admin/photos'),
+      fetch('/api/media-admin/videos'),
+      fetch('/api/media-admin/reels'),
+      fetch('/api/media-admin/events'),
+      fetch('/api/media-admin/content'),
+      fetch('/api/media-admin/drive/status'),
+      fetch('/api/media-admin/logs'),
     ]);
 
     if (dRes.status === 401) {

@@ -1,5 +1,7 @@
-import { redirect } from 'next/navigation';
+import CommonDataManager from '@/components/admin/CommonDataManager';
 
-export default function AdminCommonRoute() {
-  redirect('/admin');
+export const dynamic = 'force-dynamic';
+
+export default function AdminCommonPage() {
+  return <CommonDataManager />;
 }

@@ -58,7 +58,7 @@ export function VideographyManager({
   const handleSaveArcSettings = async () => {
     setSavingArc(true);
     try {
-      const res = await fetch('/api/admin/content', {
+      const res = await fetch('/api/media-admin/content', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -96,7 +96,7 @@ export function VideographyManager({
       const fd = new FormData();
       fd.append('file', file);
       fd.append('folder', folder);
-      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+      const res = await fetch('/api/media-admin/upload', { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) {
         onToast(data.error || 'Upload failed', true);
@@ -115,7 +115,7 @@ export function VideographyManager({
       return;
     }
     const isNew = !editing.id;
-    const res = await fetch('/api/admin/videos', {
+    const res = await fetch('/api/media-admin/videos', {
       method: isNew ? 'POST' : 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(isNew ? editing : { mode: 'update', video: editing }),
@@ -131,7 +131,7 @@ export function VideographyManager({
 
   const handleDelete = async (v: AdminVideoRecord) => {
     if (!window.confirm(`Delete video "${v.title}"?`)) return;
-    const res = await fetch(`/api/admin/videos?id=${encodeURIComponent(v.id)}`, { method: 'DELETE' });
+    const res = await fetch(`/api/media-admin/videos?id=${encodeURIComponent(v.id)}`, { method: 'DELETE' });
     if (res.ok) {
       onToast('Video deleted.');
       await onRefresh();
@@ -424,7 +424,7 @@ export function ReelsManager({
       return;
     }
     const isNew = !editing.id;
-    const res = await fetch('/api/admin/reels', {
+    const res = await fetch('/api/media-admin/reels', {
       method: isNew ? 'POST' : 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(isNew ? editing : { reel: editing }),
@@ -440,7 +440,7 @@ export function ReelsManager({
 
   const handleDelete = async (r: AdminReelRecord) => {
     if (!window.confirm(`Delete reel "${r.title}"?`)) return;
-    const res = await fetch(`/api/admin/reels?id=${encodeURIComponent(r.id)}`, { method: 'DELETE' });
+    const res = await fetch(`/api/media-admin/reels?id=${encodeURIComponent(r.id)}`, { method: 'DELETE' });
     if (res.ok) {
       onToast('Reel deleted.');
       await onRefresh();
@@ -510,7 +510,7 @@ export function ReelsManager({
                   const fd = new FormData();
                   fd.append('file', f);
                   fd.append('folder', 'reels');
-                  const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+                  const res = await fetch('/api/media-admin/upload', { method: 'POST', body: fd });
                   const data = await res.json();
                   if (res.ok) setEditing((prev) => ({ ...prev, thumbnailUrl: data.url }));
                 }} />
@@ -557,7 +557,7 @@ export function EventsManager({
     e.preventDefault();
     if (!editing?.title) return;
     const isNew = !editing.id;
-    const res = await fetch('/api/admin/events', {
+    const res = await fetch('/api/media-admin/events', {
       method: isNew ? 'POST' : 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(isNew ? editing : { event: editing }),
@@ -571,7 +571,7 @@ export function EventsManager({
 
   const handleDelete = async (evt: MediaEventRecord) => {
     if (!window.confirm(`Delete event "${evt.title}"? Attached media will remain in the library.`)) return;
-    const res = await fetch(`/api/admin/events?id=${encodeURIComponent(evt.id)}`, { method: 'DELETE' });
+    const res = await fetch(`/api/media-admin/events?id=${encodeURIComponent(evt.id)}`, { method: 'DELETE' });
     if (res.ok) {
       onToast('Event deleted.');
       await onRefresh();
@@ -679,7 +679,7 @@ export function ContentManager({
     const fd = new FormData();
     fd.append('file', file);
     fd.append('folder', 'photos');
-    const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+    const res = await fetch('/api/media-admin/upload', { method: 'POST', body: fd });
     const data = await res.json();
     if (!res.ok) {
       onToast(data.error || 'Upload failed.', true);
@@ -693,7 +693,7 @@ export function ContentManager({
     e.preventDefault();
     setSaving(true);
     try {
-      const res = await fetch('/api/admin/content', {
+      const res = await fetch('/api/media-admin/content', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ siteContent: form }),
@@ -1041,7 +1041,7 @@ export function DriveManager({
   const [loading, setLoading] = useState(false);
 
   const handleConnect = async () => {
-    const res = await fetch('/api/admin/drive/auth');
+    const res = await fetch('/api/media-admin/drive/auth');
     const data = await res.json();
     if (!res.ok) {
       onToast(data.error || 'OAuth not configured.', true);
@@ -1053,7 +1053,7 @@ export function DriveManager({
   const handleBrowse = async (folderId = 'root') => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/admin/drive/files?folderId=${encodeURIComponent(folderId)}`);
+      const res = await fetch(`/api/media-admin/drive/files?folderId=${encodeURIComponent(folderId)}`);
       const data = await res.json();
       if (!res.ok) {
         onToast(data.error || 'Unable to list Drive files.', true);
@@ -1068,7 +1068,7 @@ export function DriveManager({
   const handleImport = async () => {
     const toImport = files.filter((f) => selected.includes(f.id) && f.mimeType !== 'application/vnd.google-apps.folder');
     if (toImport.length === 0) return;
-    const res = await fetch('/api/admin/drive/import', {
+    const res = await fetch('/api/media-admin/drive/import', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ files: toImport }),
@@ -1085,7 +1085,7 @@ export function DriveManager({
 
   const handleDisconnect = async () => {
     if (!window.confirm('Disconnect Google Drive? Stored server-side tokens will be cleared.')) return;
-    await fetch('/api/admin/drive/disconnect', { method: 'POST' });
+    await fetch('/api/media-admin/drive/disconnect', { method: 'POST' });
     setFiles([]);
     onToast('Google Drive disconnected.');
     await onRefresh();
@@ -1136,7 +1136,7 @@ export function DriveManager({
           <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200 space-y-1">
             <p className="font-medium">Server setup required for OAuth:</p>
             <p className="text-amber-200/80">
-              Add <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>, and <code>GOOGLE_REDIRECT_URI</code> (pointing to <code>/api/admin/drive/callback</code>) in <code>.env.local</code>. Direct file uploads continue working normally without Drive.
+              Add <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>, and <code>GOOGLE_REDIRECT_URI</code> (pointing to <code>/api/media-admin/drive/callback</code>) in <code>.env.local</code>. Direct file uploads continue working normally without Drive.
             </p>
           </div>
         )}

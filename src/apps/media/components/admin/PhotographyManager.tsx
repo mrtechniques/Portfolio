@@ -66,7 +66,7 @@ export default function PhotographyManager({
         fd.append('file', file);
         fd.append('folder', 'photos');
 
-        const upRes = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+        const upRes = await fetch('/api/media-admin/upload', { method: 'POST', body: fd });
         const upData = await upRes.json();
         if (!upRes.ok) {
           onToast(upData.error || `Upload failed for ${file.name}`, true);
@@ -82,7 +82,7 @@ export default function PhotographyManager({
         });
 
         const title = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim();
-        const saveRes = await fetch('/api/admin/photos', {
+        const saveRes = await fetch('/api/media-admin/photos', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -118,7 +118,7 @@ export default function PhotographyManager({
     if (selectedIds.length === 0) return;
     if (!window.confirm(`Set ${selectedIds.length} selected photograph(s) to ${status}?`)) return;
 
-    const res = await fetch('/api/admin/photos', {
+    const res = await fetch('/api/media-admin/photos', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode: 'bulk-status', ids: selectedIds, status }),
@@ -134,7 +134,7 @@ export default function PhotographyManager({
 
   const handleDelete = async (photo: AdminPhotoRecord) => {
     if (!window.confirm(`Delete "${photo.title}"? This removes it from the gallery.`)) return;
-    const res = await fetch(`/api/admin/photos?id=${encodeURIComponent(photo.id)}`, {
+    const res = await fetch(`/api/media-admin/photos?id=${encodeURIComponent(photo.id)}`, {
       method: 'DELETE',
     });
     if (res.ok) {
@@ -149,7 +149,7 @@ export default function PhotographyManager({
   const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editing) return;
-    const res = await fetch('/api/admin/photos', {
+    const res = await fetch('/api/media-admin/photos', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode: 'update', photo: editing }),
@@ -174,7 +174,7 @@ export default function PhotographyManager({
     ordered.splice(toIdx, 0, moved);
     setDraggedId(null);
 
-    const res = await fetch('/api/admin/photos', {
+    const res = await fetch('/api/media-admin/photos', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ mode: 'reorder', orderedIds: ordered.map((p) => p.id) }),

@@ -98,7 +98,7 @@ export default function GalleryPreviewManager({
   const handleSaveOrder = async () => {
     setSaving(true);
     try {
-      const res = await fetch('/api/admin/photos', {
+      const res = await fetch('/api/media-admin/photos', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -121,7 +121,7 @@ export default function GalleryPreviewManager({
 
   const handleQuickToggleStatus = async (photo: AdminPhotoRecord) => {
     const nextStatus = photo.status === 'published' ? 'draft' : 'published';
-    const res = await fetch('/api/admin/photos', {
+    const res = await fetch('/api/media-admin/photos', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -137,7 +137,7 @@ export default function GalleryPreviewManager({
   };
 
   const handleQuickToggleFeatured = async (photo: AdminPhotoRecord) => {
-    const res = await fetch('/api/admin/photos', {
+    const res = await fetch('/api/media-admin/photos', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
